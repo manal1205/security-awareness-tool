@@ -1,15 +1,17 @@
 
 /* =========================================
-   SECURITY AWARENESS — AUTH DESIGN
-   LOGIN CENTERED + REGISTER BALANCED
+   SECURITY AWARENESS TOOL
+   APP.CSS - ISOLATED WELCOME + ORIGINAL AUTH
+   ========================================= */
+
+/* =========================================
+   LOGIN / REGISTER - ORIGINAL DESIGN
    ========================================= */
 
 .login-page,
 .login-page * {
   box-sizing: border-box;
 }
-
-/* PAGE BACKGROUND */
 
 .login-page {
   width: 100%;
@@ -31,16 +33,13 @@
   font-family: Inter, "Segoe UI", Arial, sans-serif;
 }
 
-/* =========================================
-   LOGIN CARD — CENTER OF SCREEN
-   ========================================= */
+/* LOGIN CARD */
 
 .login-card {
   width: 100%;
   max-width: 470px;
 
   padding: 36px 38px 32px;
-
   margin: auto;
 
   background: #ffffff;
@@ -51,33 +50,25 @@
     0 18px 48px rgba(28, 74, 158, 0.11);
 
   text-align: center;
-
-  /* No scroll inside card */
   max-height: none;
   overflow: visible;
 }
 
-/* =========================================
-   REGISTER CARD — WIDER & BALANCED
-   ========================================= */
+/* REGISTER CARD */
 
 .login-card.register-card {
   max-width: 640px;
 
   padding: 24px 36px 26px;
-
   border-radius: 22px;
 }
 
-/* =========================================
-   HEADING
-   ========================================= */
+/* HEADINGS */
 
 .login-card h1 {
   margin: 0;
 
   color: #173b74;
-
   font-size: 27px;
   font-weight: 800;
   line-height: 1.25;
@@ -88,20 +79,15 @@
   margin: 8px 0 23px;
 
   color: #71829c;
-
   font-size: 13px;
   line-height: 1.5;
 }
-
-/* Register heading spacing */
 
 .login-card.register-card .subtitle {
   margin-bottom: 17px;
 }
 
-/* =========================================
-   FORM
-   ========================================= */
+/* FORM */
 
 .login-card form {
   text-align: left;
@@ -109,25 +95,19 @@
 
 .login-card label {
   display: block;
-
   margin: 13px 0 6px;
 
   color: #253850;
-
   font-size: 12px;
   font-weight: 700;
 }
-
-/* Register labels are slightly tighter */
 
 .login-card.register-card label {
   margin-top: 10px;
   margin-bottom: 5px;
 }
 
-/* =========================================
-   INPUTS AND SELECTS
-   ========================================= */
+/* INPUTS AND SELECTS */
 
 .login-card input,
 .login-card select {
@@ -172,12 +152,10 @@
   color: #9aa9bc;
 }
 
-/* =========================================
-   TWO-COLUMN FIELDS
-   ========================================= */
+/* TWO COLUMNS */
 
-.name-row,
-.info-row {
+.login-page .name-row,
+.login-page .info-row {
   display: grid;
 
   grid-template-columns:
@@ -186,27 +164,22 @@
   gap: 15px;
 }
 
-.name-row > div,
-.info-row > div {
+.login-page .name-row > div,
+.login-page .info-row > div {
   min-width: 0;
 }
 
-/* =========================================
-   OPTIONAL LABEL
-   ========================================= */
+/* OPTIONAL LABEL */
 
-.optional {
+.login-page .optional {
   color: #95a3b8;
-
   font-size: 10px;
   font-weight: 500;
 }
 
-/* =========================================
-   PASSWORD SHOW / HIDE
-   ========================================= */
+/* PASSWORD SHOW / HIDE */
 
-.password-field {
+.login-page .password-field {
   position: relative;
 }
 
@@ -243,21 +216,18 @@
   background: #dfeafb;
 }
 
-/* Password requirement text */
+/* PASSWORD HELP */
 
-.password-help,
-.field-hint {
+.login-page .password-help,
+.login-page .field-hint {
   margin: 5px 0 0;
 
   color: #8798b0;
-
   font-size: 10px;
   line-height: 1.4;
 }
 
-/* =========================================
-   MAIN BUTTON
-   ========================================= */
+/* MAIN BUTTON */
 
 .login-card button[type="submit"] {
   display: block;
@@ -278,7 +248,6 @@
   );
 
   color: #ffffff;
-
   font-family: inherit;
   font-size: 15px;
   font-weight: 750;
@@ -307,17 +276,13 @@
   cursor: not-allowed;
 }
 
-/* =========================================
-   SWITCH LOGIN / REGISTER
-   ========================================= */
+/* LOGIN / REGISTER LINKS */
 
-.register-link {
+.login-page .register-link {
   margin: 18px 0 0;
 
   text-align: center;
-
   color: #718096;
-
   font-size: 12px;
 }
 
@@ -325,51 +290,43 @@
   margin-top: 14px;
 }
 
-.register-link a {
+.login-page .register-link a {
   color: #2563eb;
 
   font-weight: 750;
   text-decoration: none;
 }
 
-.register-link a:hover {
+.login-page .register-link a:hover {
   text-decoration: underline;
 }
 
-/* =========================================
-   MESSAGES
-   ========================================= */
+/* MESSAGES */
 
-.login-message {
+.login-page .login-message {
   margin: 12px 0 0;
 
   color: #c62828;
-
   font-size: 12px;
   text-align: center;
   line-height: 1.5;
 }
 
-.login-message.success {
+.login-page .login-message.success {
   color: #16803c;
 }
 
-/* =========================================
-   SHORT DESKTOP SCREENS
-   ========================================= */
+/* SHORT DESKTOP SCREENS */
 
 @media (max-height: 780px) and (min-width: 769px) {
   .login-page {
     padding: 12px 18px;
   }
 
-  /* Login stays centered */
   .login-card:not(.register-card) {
     padding: 30px 36px;
   }
 
-  /* Register can scroll with the PAGE
-     if the screen is too short */
   .login-card.register-card {
     padding: 18px 34px 20px;
   }
@@ -394,9 +351,7 @@
   }
 }
 
-/* =========================================
-   TABLET / MOBILE
-   ========================================= */
+/* AUTH TABLET */
 
 @media (max-width: 768px) {
   .login-page {
@@ -418,6 +373,8 @@
   }
 }
 
+/* AUTH MOBILE */
+
 @media (max-width: 480px) {
   .login-page {
     padding: 12px;
@@ -429,8 +386,8 @@
     border-radius: 17px;
   }
 
-  .name-row,
-  .info-row {
+  .login-page .name-row,
+  .login-page .info-row {
     grid-template-columns: 1fr;
     gap: 0;
   }
@@ -441,5 +398,422 @@
 
   .login-card .subtitle {
     margin-bottom: 18px;
+  }
+}
+
+/* =========================================
+   WELCOME PAGE - COMPLETELY ISOLATED
+   Every selector begins with .welcome-landing
+   ========================================= */
+
+.welcome-landing,
+.welcome-landing * {
+  box-sizing: border-box;
+}
+
+.welcome-landing {
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+
+  display: flex;
+  flex-direction: column;
+
+  background: linear-gradient(
+    145deg,
+    #eef3ff 0%,
+    #f7f9ff 55%,
+    #edf3ff 100%
+  );
+
+  color: #153669;
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+}
+
+/* WELCOME NAVBAR */
+
+.welcome-landing .welcome-navbar {
+  width: 100%;
+  max-width: none;
+
+  margin: 0;
+  padding: 22px 16px;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.welcome-landing .welcome-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.welcome-landing .welcome-brand-icon {
+  width: 50px;
+  height: 50px;
+  flex-shrink: 0;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  border-radius: 50%;
+  border: 1px solid #dce6fa;
+
+  background: #ffffff;
+  color: #2563eb;
+
+  box-shadow:
+    0 5px 18px rgba(30, 74, 140, 0.08);
+}
+
+.welcome-landing .welcome-brand-name {
+  color: #173b74;
+
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.3px;
+}
+
+/* WELCOME NAVIGATION BUTTONS */
+
+.welcome-landing .welcome-nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.welcome-landing .welcome-nav-actions button {
+  min-width: 100px;
+  padding: 11px 18px;
+
+  border: 1px solid #c9d8f5;
+  border-radius: 9px;
+
+  background: #ffffff;
+  color: #2456ad;
+
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+
+  cursor: pointer;
+
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    background 0.2s ease;
+}
+
+.welcome-landing
+.welcome-nav-actions button:last-child {
+  background: #2563eb;
+  color: #ffffff;
+  border-color: #2563eb;
+}
+
+.welcome-landing .welcome-nav-actions button:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 6px 15px rgba(37, 99, 235, 0.12);
+}
+
+.welcome-landing
+.welcome-nav-actions button:last-child:hover {
+  background: #1d4ed8;
+}
+
+/* WELCOME HERO ONLY */
+
+.welcome-landing .welcome-hero {
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 80px 24px 35px;
+
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+
+  color: #153669;
+  text-align: center;
+}
+
+.welcome-landing .welcome-hero-content {
+  width: 100%;
+  max-width: 1300px;
+
+  margin: 0 auto;
+  padding: 0;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+
+  text-align: center;
+}
+
+/* REMOVE EXTRA LABEL */
+
+.welcome-landing .welcome-eyebrow {
+  display: none;
+}
+
+/* WELCOME TITLE */
+
+.welcome-landing .welcome-hero h1 {
+  width: 100%;
+  max-width: none;
+
+  margin: 0;
+
+  color: #102e5d;
+
+  font-size: clamp(30px, 4vw, 61px);
+  font-weight: 850;
+  line-height: 1.17;
+  letter-spacing: -1.8px;
+
+  text-align: center;
+  white-space: nowrap;
+}
+
+.welcome-landing .welcome-hero h1 span {
+  color: #2563eb;
+}
+
+/* WELCOME DESCRIPTION */
+
+.welcome-landing .welcome-description {
+  max-width: 645px;
+
+  margin: 28px auto 34px;
+
+  color: #657793;
+
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.85;
+  text-align: center;
+}
+
+/* GET STARTED */
+
+.welcome-landing .welcome-get-started {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+
+  min-width: 195px;
+  min-height: 53px;
+
+  padding: 14px 27px;
+
+  border: 0;
+  border-radius: 10px;
+
+  background: linear-gradient(
+    115deg,
+    #3478f6,
+    #194bb4
+  );
+
+  color: #ffffff;
+
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 750;
+
+  cursor: pointer;
+
+  box-shadow:
+    0 8px 19px rgba(37, 99, 235, 0.18);
+
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    filter 0.2s ease;
+}
+
+.welcome-landing .welcome-get-started:hover {
+  transform: translateY(-3px);
+  filter: brightness(1.05);
+
+  box-shadow:
+    0 12px 26px rgba(37, 99, 235, 0.23);
+}
+
+/* WELCOME FEATURES - LOWER */
+
+.welcome-landing .welcome-features {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+
+  gap: 14px 25px;
+  margin-top: 85px;
+}
+
+.welcome-landing .welcome-feature {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+
+  color: #71849f;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.welcome-landing .welcome-feature svg {
+  color: #3478e8;
+}
+
+/* WELCOME FOOTER */
+
+.welcome-landing .welcome-footer {
+  width: 100%;
+
+  padding: 15px 20px 24px;
+
+  background: transparent;
+  color: #91a1b8;
+
+  text-align: center;
+  font-size: 11px;
+}
+
+/* FOCUS */
+
+.welcome-landing .welcome-nav-actions button:focus-visible,
+.welcome-landing .welcome-get-started:focus-visible {
+  outline: 3px solid #93b4f7;
+  outline-offset: 3px;
+}
+
+/* WELCOME RESPONSIVE */
+
+@media (max-width: 900px) {
+  .welcome-landing .welcome-hero h1 {
+    white-space: normal;
+    font-size: clamp(32px, 6vw, 48px);
+  }
+}
+
+@media (max-width: 768px) {
+  .welcome-landing .welcome-navbar {
+    padding: 20px 18px;
+  }
+
+  .welcome-landing .welcome-brand-name {
+    font-size: 13px;
+  }
+
+  .welcome-landing .welcome-brand-icon {
+    width: 45px;
+    height: 45px;
+  }
+
+  .welcome-landing .welcome-nav-actions {
+    gap: 8px;
+  }
+
+  .welcome-landing .welcome-nav-actions button {
+    min-width: auto;
+    padding: 10px 13px;
+    font-size: 12px;
+  }
+
+  .welcome-landing .welcome-hero {
+    padding: 65px 22px 35px;
+  }
+
+  .welcome-landing .welcome-description {
+    font-size: 14px;
+    line-height: 1.8;
+  }
+
+  .welcome-landing .welcome-features {
+    margin-top: 55px;
+  }
+}
+
+@media (max-width: 480px) {
+  .welcome-landing .welcome-navbar {
+    padding: 16px 10px;
+    gap: 9px;
+  }
+
+  .welcome-landing .welcome-brand {
+    gap: 7px;
+  }
+
+  .welcome-landing .welcome-brand-icon {
+    width: 39px;
+    height: 39px;
+  }
+
+  .welcome-landing .welcome-brand-name {
+    max-width: 130px;
+    font-size: 11px;
+    line-height: 1.3;
+  }
+
+  .welcome-landing .welcome-nav-actions {
+    gap: 6px;
+  }
+
+  .welcome-landing .welcome-nav-actions button {
+    padding: 9px 10px;
+    font-size: 11px;
+  }
+
+  .welcome-landing .welcome-hero {
+    padding: 45px 18px 30px;
+  }
+
+  .welcome-landing .welcome-hero h1 {
+    font-size: 35px;
+    letter-spacing: -1px;
+    white-space: normal;
+  }
+
+  .welcome-landing .welcome-description {
+    margin: 20px auto 28px;
+    font-size: 14px;
+  }
+
+  .welcome-landing .welcome-get-started {
+    min-width: 190px;
+    min-height: 50px;
+  }
+
+  .welcome-landing .welcome-features {
+    margin-top: 45px;
+    gap: 13px 20px;
+  }
+
+  .welcome-landing .welcome-feature {
+    font-size: 11px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .welcome-landing button {
+    transition: none;
   }
 }
