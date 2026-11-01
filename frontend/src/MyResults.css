@@ -1,0 +1,76 @@
+/* SECURITY AWARENESS — MY RESULTS / COMPACT EDITION */
+.mr-page{width:100%;max-width:1480px;margin:0 auto;padding:12px 18px 26px;color:#152945;font-family:Inter,"Segoe UI",Arial,sans-serif}
+.mr-page *{box-sizing:border-box}
+.mr-section{margin:0 0 22px}
+.mr-section-heading,.mr-level-head,.mr-level-progress-line,.mr-level-footer,.mr-certificate-bottom,.mr-page-footer{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.mr-section-heading{align-items:end;margin-bottom:12px}
+.mr-eyebrow{display:block;margin-bottom:4px;color:#3767d0;font-size:9px;font-weight:800;letter-spacing:1.05px}
+.mr-section-heading h2{margin:0;font-size:18px;letter-spacing:-.4px;color:#132b4f;font-weight:780}
+.mr-section-heading p{margin:4px 0 0;color:#8291a8;font-size:11px;line-height:1.4}
+.mr-inline-error{padding:10px 13px;margin-bottom:12px;border:1px solid #fecaca;background:#fff1f2;color:#b91c1c;border-radius:9px;font-size:12px}
+
+/* Slim training-level cards */
+.mr-levels,.mr-certificates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.mr-level-card{position:relative;min-width:0;padding:15px 16px 13px;border:1px solid #e1e9f5;border-radius:12px;background:#fff;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+.mr-level-card:hover{transform:translateY(-2px);border-color:#bed1ef;box-shadow:0 6px 18px #142e5b0a}
+.mr-level-symbol{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;color:#2563eb;background:#eef4ff}
+.mr-level-symbol svg{font-size:18px}
+.mr-cyan .mr-level-symbol{color:#0891b2;background:#e8f9fc}
+.mr-purple .mr-level-symbol{color:#7c3aed;background:#f2edff}
+.mr-status,.mr-result-pill{display:inline-flex;align-items:center;padding:4px 8px;border-radius:999px;font-size:10px;font-weight:700;white-space:nowrap}
+.mr-status.is-passed,.mr-result-pill.is-passed{background:#eaf9ef;color:#15803d}
+.mr-status.is-progress{background:#edf4ff;color:#1d4ed8}
+.mr-status.is-locked{background:#f2f5fa;color:#7f8da3}
+.mr-result-pill.is-failed{background:#fff1e7;color:#c2410c}
+.mr-level-number{display:block;margin-top:9px;color:#4872ba;font-size:9px;font-weight:800;letter-spacing:.75px}
+.mr-level-card h3{margin:3px 0;font-size:17px;font-weight:770;letter-spacing:-.35px;color:#152d50}
+.mr-level-card>p{margin:0 0 13px;color:#8292a9;font-size:10px}
+.mr-level-progress-line{margin-bottom:6px;color:#7c8da7;font-size:10px}
+.mr-level-progress-line strong{color:#23446e;font-weight:750}
+.mr-progress-track{height:5px;overflow:hidden;border-radius:99px;background:#e9eef7}
+.mr-progress-track>span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#2563eb,#60a5fa);transition:width .35s ease}
+.mr-level-footer{margin-top:12px;padding-top:10px;border-top:1px solid #edf2fa;color:#8595aa;font-size:10px}
+.mr-level-footer strong{color:#23446e;font-weight:750}
+
+/* Exam history: compact table */
+.mr-history-count{display:inline-flex;align-items:center;gap:5px;color:#7186a6;font-size:11px;font-weight:700}
+.mr-history-count svg{font-size:17px}
+.mr-history-card{overflow:hidden;border:1px solid #e1e9f5;border-radius:12px;background:#fff}
+.mr-table-scroll{width:100%;overflow-x:auto}
+.mr-table{width:100%;min-width:600px;border-collapse:collapse;text-align:left}
+.mr-table thead{background:#f7f9fd}
+.mr-table th{padding:10px 13px;color:#7185a3;font-size:9px;font-weight:800;letter-spacing:.65px}
+.mr-table td{padding:10px 13px;border-top:1px solid #edf2f8;color:#526885;font-size:11px}
+.mr-table-level{display:flex;align-items:center;gap:9px}
+.mr-table-level strong{color:#183558;font-weight:750}
+.mr-table-level-icon{display:grid;place-items:center;width:26px;height:26px;border-radius:7px;background:#edf4ff;color:#2563eb}
+.mr-date{display:inline-flex;align-items:center;gap:6px}
+.mr-score-text{color:#2157ca;font-size:12px}
+.mr-empty{padding:24px 14px;text-align:center;color:#94a9c2}
+.mr-empty>svg{font-size:27px}
+.mr-empty h3{margin:7px 0 4px;color:#1b385a;font-size:13px}
+.mr-empty p{margin:0;color:#8193aa;font-size:11px;line-height:1.6}
+
+/* Other results / certificate cards, if shown in the page */
+.mr-certificate{display:flex;flex-direction:column;min-height:150px;padding:14px;background:#fff;border:1px solid #e1e9f5;border-radius:12px}
+.mr-certificate.is-earned{border-color:#bed5fa;background:linear-gradient(145deg,#fff,#f4f8ff)}
+.mr-certificate-icon{display:grid;place-items:center;width:30px;height:30px;margin-bottom:9px;border-radius:8px;background:#f1f5fb;color:#8a9cb7}
+.mr-certificate.is-earned .mr-certificate-icon{color:#2563eb;background:#eaf2ff}
+.mr-certificate>span{color:#2563eb;font-size:9px;font-weight:800;letter-spacing:.7px}
+.mr-certificate h3{margin:5px 0;color:#122746;font-size:14px}
+.mr-certificate p{margin:0;color:#8292a9;font-size:10px;line-height:1.5}
+.mr-certificate-bottom{margin-top:auto;padding-top:10px;font-size:10px}
+.mr-certificate-bottom strong{color:#2563eb}
+.mr-certificate-bottom span{color:#8a9cb7}
+.mr-page-footer{margin-top:16px;padding:12px 0;border-top:1px solid #e4eaf4;flex-wrap:wrap}
+.mr-page-footer>span{display:inline-flex;align-items:center;gap:7px;color:#7d8ea7;font-size:10px}
+.mr-button-primary{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:9px 13px;border:0;border-radius:9px;background:#2563eb;color:white;font-family:inherit;font-size:11px;font-weight:700;cursor:pointer}
+.mr-button-primary:hover{background:#1d4ed8}
+.mr-state{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;min-height:230px;padding:22px;text-align:center;background:white;border:1px solid #e1e9f5;border-radius:13px}
+.mr-state h2{font-size:17px;margin:4px 0 0}
+.mr-state p{font-size:12px;color:#8292a9;margin:0 0 8px}
+.mr-spinner{width:28px;height:28px;border:3px solid #e3ecff;border-top-color:#2563eb;border-radius:50%;animation:mr-spin .7s linear infinite}
+@keyframes mr-spin{to{transform:rotate(360deg)}}
+@media(max-width:1050px){.mr-levels,.mr-certificates{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.mr-page{padding:12px 10px 25px}.mr-levels,.mr-certificates{grid-template-columns:1fr}.mr-section-heading{align-items:flex-start}.mr-section-heading h2{font-size:17px}}
+@media(prefers-reduced-motion:reduce){.mr-level-card,.mr-progress-track>span{transition:none}.mr-level-card:hover{transform:none}}

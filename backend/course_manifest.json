@@ -1,0 +1,327 @@
+
+[
+  {
+    "id": "phishing",
+    "level": "beginner",
+    "lessons": [
+      {
+        "title": "Anatomy of a phishing attempt",
+        "answer": 0
+      },
+      {
+        "title": "URL analysis and impersonation",
+        "answer": 1
+      },
+      {
+        "title": "Respond, contain and report",
+        "answer": 2
+      }
+    ]
+  },
+  {
+    "id": "passwords",
+    "level": "beginner",
+    "lessons": [
+      {
+        "title": "Credential attacks and password design",
+        "answer": 2
+      },
+      {
+        "title": "Password managers and recovery",
+        "answer": 0
+      },
+      {
+        "title": "MFA, passkeys and approval fatigue",
+        "answer": 1
+      }
+    ]
+  },
+  {
+    "id": "social",
+    "level": "beginner",
+    "lessons": [
+      {
+        "title": "Psychology of manipulation",
+        "answer": 2
+      },
+      {
+        "title": "Reporting culture and resilient response",
+        "answer": 0
+      },
+      {
+        "title": "Pretexting in remote IT support",
+        "answer": 1
+      }
+    ]
+  },
+  {
+    "id": "malware",
+    "level": "beginner",
+    "lessons": [
+      {
+        "title": "How malware reaches endpoints",
+        "answer": 2
+      },
+      {
+        "title": "Safe attachments and macro controls",
+        "answer": 0
+      },
+      {
+        "title": "Backups and recovery readiness",
+        "answer": 1
+      }
+    ]
+  },
+  {
+    "id": "safe-web",
+    "level": "beginner",
+    "lessons": [
+      {
+        "title": "Browser trust boundaries",
+        "answer": 2
+      },
+      {
+        "title": "Malicious extensions",
+        "answer": 0
+      },
+      {
+        "title": "Mobile app permissions",
+        "answer": 1
+      }
+    ]
+  },
+  {
+    "id": "privacy-basics",
+    "level": "beginner",
+    "lessons": [
+      {
+        "title": "Data classification",
+        "answer": 2
+      },
+      {
+        "title": "Data minimization and purpose",
+        "answer": 0
+      },
+      {
+        "title": "Public Wi-Fi and evil twins",
+        "answer": 1
+      }
+    ]
+  },
+  {
+    "id": "email-fraud",
+    "level": "intermediate",
+    "lessons": [
+      {
+        "title": "Email authentication: SPF, DKIM and DMARC",
+        "answer": 1
+      },
+      {
+        "title": "QR phishing and collaboration-app lures",
+        "answer": 0
+      },
+      {
+        "title": "Business email compromise and verification",
+        "answer": 2
+      }
+    ]
+  },
+  {
+    "id": "account-protection",
+    "level": "intermediate",
+    "lessons": [
+      {
+        "title": "Account recovery as an attack path",
+        "answer": 0
+      },
+      {
+        "title": "Session hijacking and device trust",
+        "answer": 1
+      },
+      {
+        "title": "Session management on shared devices",
+        "answer": 2
+      }
+    ]
+  },
+  {
+    "id": "ransomware",
+    "level": "intermediate",
+    "lessons": [
+      {
+        "title": "Ransomware lifecycle and containment",
+        "answer": 0
+      },
+      {
+        "title": "Software supply-chain awareness",
+        "answer": 1
+      },
+      {
+        "title": "Recognizing early incident indicators",
+        "answer": 2
+      }
+    ]
+  },
+  {
+    "id": "network-defense",
+    "level": "intermediate",
+    "lessons": [
+      {
+        "title": "DNS and destination trust",
+        "answer": 2
+      },
+      {
+        "title": "Home router hardening",
+        "answer": 0
+      },
+      {
+        "title": "VPN limitations and purpose",
+        "answer": 1
+      }
+    ]
+  },
+  {
+    "id": "data-handling",
+    "level": "intermediate",
+    "lessons": [
+      {
+        "title": "Secure sharing and permissions",
+        "answer": 2
+      },
+      {
+        "title": "Anonymization versus pseudonymization",
+        "answer": 0
+      },
+      {
+        "title": "Personal-data incident reporting",
+        "answer": 1
+      }
+    ]
+  },
+  {
+    "id": "cloud-fundamentals",
+    "level": "intermediate",
+    "lessons": [
+      {
+        "title": "Shared responsibility",
+        "answer": 2
+      },
+      {
+        "title": "Cloud sharing misconfigurations",
+        "answer": 0
+      },
+      {
+        "title": "OAuth consent phishing",
+        "answer": 1
+      }
+    ]
+  },
+  {
+    "id": "cloud-response",
+    "level": "advanced",
+    "lessons": [
+      {
+        "title": "Cloud account roles",
+        "answer": 2
+      },
+      {
+        "title": "Cloud recovery and audit logs",
+        "answer": 0
+      },
+      {
+        "title": "Account recovery after compromise",
+        "answer": 1
+      }
+    ]
+  },
+  {
+    "id": "ai-threats",
+    "level": "advanced",
+    "lessons": [
+      {
+        "title": "Synthetic voice and video deception",
+        "answer": 2
+      },
+      {
+        "title": "Prompt injection in retrieved content",
+        "answer": 0
+      },
+      {
+        "title": "Sensitive data in public AI tools",
+        "answer": 1
+      }
+    ]
+  },
+  {
+    "id": "ai-deception",
+    "level": "advanced",
+    "lessons": [
+      {
+        "title": "AI-generated phishing content",
+        "answer": 2
+      },
+      {
+        "title": "Verification of AI-generated evidence",
+        "answer": 0
+      },
+      {
+        "title": "Mobile messaging scams",
+        "answer": 1
+      }
+    ]
+  },
+  {
+    "id": "incident-response",
+    "level": "advanced",
+    "lessons": [
+      {
+        "title": "Containment without destroying evidence",
+        "answer": 2
+      },
+      {
+        "title": "Incident communication",
+        "answer": 0
+      },
+      {
+        "title": "Lessons learned and resilience",
+        "answer": 1
+      }
+    ]
+  },
+  {
+    "id": "security-culture",
+    "level": "advanced",
+    "lessons": [
+      {
+        "title": "Behavioral outcomes versus attendance",
+        "answer": 2
+      },
+      {
+        "title": "Ethical phishing simulations",
+        "answer": 0
+      },
+      {
+        "title": "Security champions networks",
+        "answer": 1
+      }
+    ]
+  },
+  {
+    "id": "risk-governance",
+    "level": "advanced",
+    "lessons": [
+      {
+        "title": "Accessible security design",
+        "answer": 2
+      },
+      {
+        "title": "Pre/post assessment methodology",
+        "answer": 0
+      },
+      {
+        "title": "Connected-device segmentation",
+        "answer": 1
+      }
+    ]
+  }
+]

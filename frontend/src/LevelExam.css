@@ -1,0 +1,260 @@
+/* Premium full-width academy assessment — scoped to lx- classes */
+.lx-root{width:100%;max-width:none!important;margin:0;padding:8px 0 36px;color:#132746;font-family:Inter,"Segoe UI",Arial,sans-serif}
+.lx-root *{box-sizing:border-box}
+.lx-topline{display:flex;align-items:center;justify-content:space-between;margin:0 0 18px;gap:12px}.lx-back{border:0;background:transparent;color:#275bb1;display:inline-flex;align-items:center;gap:9px;font:inherit;font-size:13px;font-weight:700;padding:8px 0;cursor:pointer}.lx-back:hover{color:#123c8d}.lx-topline-mark{display:flex;align-items:center;gap:7px;color:#8595b0;font-size:10px;letter-spacing:1.1px;font-weight:800}
+.lx-hero{position:relative;overflow:hidden;border-radius:21px;background:linear-gradient(115deg,#0c1b36 0%,#112c5b 59%,#1b51ab 100%);min-height:208px;padding:30px 38px;color:white;display:flex;align-items:center;justify-content:space-between;box-shadow:0 16px 38px rgba(13,39,88,.14);margin-bottom:25px}
+.lx-hero:before{content:"";position:absolute;width:400px;height:400px;border:1px solid rgba(255,255,255,.12);border-radius:50%;right:-135px;top:-170px;box-shadow:0 0 0 56px rgba(255,255,255,.025),0 0 0 113px rgba(255,255,255,.025)}.lx-hero-copy{position:relative;z-index:1;max-width:810px}.lx-eyebrow{display:flex;gap:8px;align-items:center;color:#9fc2ff;font-size:10px;letter-spacing:1.7px;font-weight:850}.lx-eyebrow-dot{width:7px;height:7px;border-radius:50%;background:#70a8ff;box-shadow:0 0 0 4px rgba(112,168,255,.13)}.lx-hero h1{font-size:clamp(25px,2.5vw,37px);margin:15px 0 10px;line-height:1.17;letter-spacing:-.8px;color:#fff;font-weight:830}.lx-hero h1 span{color:#bcd3ff}.lx-hero p{margin:0;color:#bbcee9;font-size:13px;line-height:1.65;max-width:650px}.lx-hero-tags{display:flex;flex-wrap:wrap;gap:9px;margin-top:22px}.lx-hero-tags>span{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.11);border:1px solid rgba(255,255,255,.13);border-radius:8px;padding:8px 12px;font-size:10px;letter-spacing:.45px;font-weight:750}.lx-hero-tags svg{font-size:15px!important}.lx-hero-emblem{position:relative;width:135px;height:135px;border-radius:33px;display:grid;place-items:center;color:#dceaff;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.15);transform:rotate(-8deg);margin-right:55px;flex-shrink:0}.lx-hero-emblem svg{font-size:75px!important;transform:rotate(8deg)}
+.lx-workspace{display:grid;grid-template-columns:minmax(0,1fr) 298px;align-items:start;gap:20px}.lx-main{min-width:0}.lx-progress-row{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:0 0 12px}.lx-progress-row>div{display:flex;align-items:center;gap:14px}.lx-progress-row strong{font-size:12px;color:#5d728f}.lx-progress-row>b{font-size:13px;color:#1e5bca}.lx-section-tag{color:#2762d3;font-size:10px;font-weight:850;letter-spacing:1.3px}.lx-progress-track{height:7px;border-radius:99px;overflow:hidden;background:#e0e9f7;margin-bottom:21px}.lx-progress-track>span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#1f5ce6,#4da4ff);transition:width .22s ease}
+.lx-question{background:#fff;border:1px solid #dae5f5;border-radius:20px;padding:32px clamp(22px,3vw,44px) 26px;box-shadow:0 12px 32px rgba(22,48,93,.045)}.lx-question-top{display:flex;align-items:center;justify-content:space-between;gap:10px}.lx-category{background:#eaf2ff;color:#1d55b6;border:1px solid #d7e6ff;font-size:10px;font-weight:850;letter-spacing:1px;padding:9px 12px;border-radius:8px;text-transform:uppercase}.lx-count{font-weight:800;font-size:11px;letter-spacing:.8px;color:#215fd6}.lx-count i{font-style:normal;color:#a4b1c4}.lx-question h2{font-size:clamp(20px,2.15vw,30px);line-height:1.43;letter-spacing:-.45px;color:#132848;margin:25px 0 10px;max-width:900px}.lx-guidance{font-size:13px;color:#8293ad;margin:0 0 24px}.lx-options{display:grid;gap:11px}.lx-option{appearance:none;width:100%;display:flex;align-items:center;gap:14px;min-height:67px;padding:13px 17px;border:1.5px solid #e0e8f4;border-radius:13px;background:linear-gradient(100deg,#fff,#fcfdff);color:#2e435f;text-align:left;font:inherit;cursor:pointer;transition:transform .16s,border-color .16s,background .16s,box-shadow .16s}.lx-option:hover{border-color:#a9c4fc;transform:translateX(2px);background:#f7faff}.lx-option.selected{border-color:#3676f4;background:#edf4ff;box-shadow:0 0 0 3px rgba(46,105,240,.07)}.lx-option-letter{flex:0 0 38px;height:38px;display:grid;place-items:center;border-radius:10px;background:#f0f4fb;color:#526d97;font-size:13px;font-weight:850}.lx-option.selected .lx-option-letter{background:#2465e9;color:#fff}.lx-option-label{flex:1;font-size:13px;font-weight:600;line-height:1.6}.lx-option-check{flex:0 0 22px;height:22px;border-radius:50%;border:1.6px solid #c8d4e6;display:grid;place-items:center;color:#fff}.lx-option.selected .lx-option-check{background:#2465e9;border-color:#2465e9}.lx-option-check svg{font-size:15px!important}.lx-question-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid #e9eef7;margin-top:27px;padding-top:22px}.lx-btn{min-height:43px;border-radius:10px;padding:10px 17px;display:inline-flex;align-items:center;justify-content:center;gap:9px;font:inherit;font-weight:750;font-size:12px;cursor:pointer;transition:background .2s,transform .2s}.lx-btn-primary{background:#2563eb;color:#fff;border:1px solid #2563eb;box-shadow:0 7px 14px #2563eb20}.lx-btn-primary:hover:not(:disabled){background:#1b50cb;transform:translateY(-1px)}.lx-btn-ghost{background:#fff;color:#496488;border:1px solid #dce6f4}.lx-btn-ghost:hover:not(:disabled){background:#f2f6fd}.lx-btn:disabled,.lx-submit:disabled{opacity:.43;cursor:not-allowed}.lx-autosave{font-size:11px;color:#93a1b7}
+.lx-sidebar{background:#fff;border:1px solid #dae5f5;border-radius:20px;padding:25px;box-shadow:0 12px 32px rgba(22,48,93,.035)}.lx-sidebar-head h3{font-size:17px;color:#142b4b;margin:9px 0 6px}.lx-sidebar-head p{font-size:12px;line-height:1.6;color:#8595aa;margin:0 0 22px}.lx-question-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.lx-number{height:39px;border:1px solid #e1e9f5;background:#f7f9fd;border-radius:9px;font-size:11px;font-weight:800;color:#8da0b8;cursor:pointer}.lx-number.answered{background:#e7f0ff;color:#1e5cda;border-color:#a6c7ff}.lx-number.current{background:#225fe5;color:#fff;border-color:#225fe5;box-shadow:0 5px 13px rgba(32,91,219,.2)}.lx-legend{display:flex;justify-content:space-between;gap:5px;flex-wrap:wrap;margin:20px 0;padding-bottom:20px;border-bottom:1px solid #e8edf6}.lx-legend span{display:flex;align-items:center;gap:5px;font-size:9px;color:#7b8ca5}.lx-dot{height:9px;width:9px;border:1px solid #cbd6e6;border-radius:3px;background:#f8fafc}.lx-dot.active{background:#225fe5;border-color:#225fe5}.lx-dot.answered{background:#e7f0ff;border-color:#a6c7ff}.lx-sidebar-bottom{display:grid;gap:12px}.lx-sidebar-bottom>span{font-size:11px;font-weight:700;color:#647c9c}.lx-submit{width:100%;min-height:43px;display:flex;align-items:center;justify-content:center;gap:8px;background:#2563eb;color:white;border:0;border-radius:10px;font-size:12px;font-weight:800;cursor:pointer}.lx-submit:hover:not(:disabled){background:#1b50cb}
+.lx-results{display:grid;gap:20px;grid-template-columns:minmax(0,1fr) minmax(330px,.9fr)}.lx-result-summary,.lx-review{border:1px solid #dae5f5;border-radius:20px;background:#fff;padding:30px;box-shadow:0 12px 32px rgba(22,48,93,.035)}.lx-result-icon{height:60px;width:60px;border-radius:17px;background:#eaf2ff;color:#2563eb;display:grid;place-items:center;margin-bottom:20px}.lx-result-icon svg{font-size:30px!important}.lx-result-summary h2{font-size:26px;letter-spacing:-.5px;color:#112849;margin:13px 0 9px}.lx-result-summary>p{font-size:13px;line-height:1.7;color:#7285a0}.lx-result-metrics{display:flex;gap:16px;align-items:stretch;flex-wrap:wrap;margin:26px 0}.lx-result-score,.lx-result-stat{flex:1;min-width:120px;border:1px solid #e3eaf7;border-radius:14px;padding:16px;background:#f8faff;display:flex;flex-direction:column;justify-content:center;gap:7px}.lx-result-score strong{font-size:34px;letter-spacing:-1px;color:#225fe5}.lx-result-score span{font-size:10px;font-weight:900;letter-spacing:1px}.lx-status-pass{color:#15803d}.lx-status-retry{color:#bf6016}.lx-result-stat b{font-size:23px;color:#19345c}.lx-result-stat span{font-size:11px;color:#7b8da7}.lx-results-actions{display:flex;gap:10px;flex-wrap:wrap}.lx-review-head{display:flex;align-items:center;justify-content:space-between;gap:10px}.lx-review-head h2{font-size:20px;margin:10px 0}.lx-review-head>span{font-size:11px;color:#8495ac}.lx-review-pills{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 20px}.lx-review-pill{height:33px;width:37px;border-radius:8px;background:#f5f8fc;border:1px solid #e0e9f5;color:#456183;font-weight:800;font-size:11px;cursor:pointer}.lx-review-pill.is-correct{border-color:#a4d8b6;background:#edfaf2;color:#14723b}.lx-review-pill.is-incorrect{border-color:#f5c4b9;background:#fff1ed;color:#ad4935}.lx-review-pill.active{outline:2px solid #245ee7;outline-offset:2px}.lx-review-detail{border-top:1px solid #e6edf6;padding-top:19px}.lx-review-detail h3{font-size:17px;line-height:1.5}.lx-review-detail>p{font-size:12px;line-height:1.7;color:#556c8b}.lx-review-feedback{border-radius:12px;background:#fff7ed;border:1px solid #fed7aa;padding:15px;color:#9a4b12;font-size:12px}.lx-review-feedback.good{background:#effdf4;border-color:#bbf7d0;color:#166534}.lx-review-feedback p{margin:6px 0 0;line-height:1.7}
+@media(max-width:1050px){.lx-workspace{grid-template-columns:minmax(0,1fr) 250px}.lx-sidebar{padding:18px}.lx-hero-emblem{margin-right:10px}}
+@media(max-width:800px){.lx-workspace,.lx-results{grid-template-columns:1fr}.lx-hero{padding:25px}.lx-hero-emblem{display:none}.lx-sidebar{order:-1}.lx-sidebar-head p{display:none}.lx-question-grid{grid-template-columns:repeat(10,minmax(0,1fr))}.lx-sidebar-bottom{display:flex;align-items:center;justify-content:space-between}.lx-submit{width:auto;padding:0 18px}.lx-topline-mark{display:none}}
+@media(max-width:560px){.lx-question{padding:22px 17px}.lx-option{padding:10px;gap:10px}.lx-option-letter{flex-basis:32px;height:32px}.lx-hero h1{font-size:24px}.lx-question-footer{flex-wrap:wrap}.lx-autosave{display:none}.lx-question-grid{grid-template-columns:repeat(5,minmax(0,1fr))}.lx-sidebar-bottom{display:grid}.lx-submit{width:100%}.lx-result-summary,.lx-review{padding:20px}}
+@media(prefers-reduced-motion:reduce){.lx-root *{transition:none!important;scroll-behavior:auto!important}}
+
+/* =========================================
+   SECURITY AWARENESS — COMPACT EXAM LAYOUT
+   ========================================= */
+
+/* 1. Slimmer certification header */
+.lx-root .lx-hero {
+  min-height: 0;
+  padding: 20px 28px;
+  margin-bottom: 18px;
+  border-radius: 16px;
+  gap: 20px;
+}
+
+.lx-root .lx-hero h1 {
+  font-size: clamp(23px, 2.1vw, 31px);
+  line-height: 1.2;
+  margin: 9px 0 6px;
+}
+
+.lx-root .lx-hero p {
+  font-size: 12px;
+  line-height: 1.5;
+  max-width: 720px;
+}
+
+.lx-root .lx-eyebrow {
+  font-size: 10px;
+  letter-spacing: 1.1px;
+}
+
+.lx-root .lx-hero-tags {
+  margin-top: 13px;
+  gap: 8px;
+}
+
+.lx-root .lx-hero-tags > span {
+  padding: 6px 10px;
+  font-size: 10px;
+}
+
+.lx-root .lx-hero-emblem {
+  width: 80px;
+  height: 80px;
+  border-radius: 22px;
+  margin-right: 32px;
+}
+
+.lx-root .lx-hero-emblem svg {
+  font-size: 45px !important;
+}
+
+.lx-root .lx-hero::before {
+  width: 260px;
+  height: 260px;
+  right: -85px;
+  top: -105px;
+}
+
+/* 2. No empty column beside the exam */
+.lx-root .lx-workspace {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  align-items: stretch;
+}
+
+.lx-root .lx-main {
+  order: 2;
+  width: 100%;
+  min-width: 0;
+}
+
+.lx-root .lx-sidebar {
+  order: 1;
+  width: 100%;
+  padding: 16px 22px;
+  border-radius: 14px;
+  box-shadow: none;
+  display: grid;
+  grid-template-columns: minmax(165px, 1fr)
+                         minmax(0, 2.5fr)
+                         minmax(170px, .8fr);
+  align-items: center;
+  gap: 18px;
+}
+
+/* 3. Horizontal exam navigator */
+.lx-root .lx-sidebar-head h3 {
+  margin: 5px 0 0;
+  font-size: 15px;
+}
+
+.lx-root .lx-sidebar-head p {
+  display: none;
+}
+
+.lx-root .lx-question-grid {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.lx-root .lx-number {
+  width: 100%;
+  min-width: 0;
+  height: 35px;
+  border-radius: 8px;
+}
+
+.lx-root .lx-legend {
+  grid-column: 2;
+  display: flex;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin: -7px 0 0;
+  padding: 0;
+  border: none;
+}
+
+.lx-root .lx-sidebar-bottom {
+  grid-column: 3;
+  grid-row: 1 / span 2;
+  display: grid;
+  gap: 9px;
+}
+
+.lx-root .lx-submit {
+  min-height: 38px;
+  width: 100%;
+}
+
+/* 4. Full-width question card */
+.lx-root .lx-progress-row {
+  margin-bottom: 9px;
+}
+
+.lx-root .lx-progress-track {
+  margin-bottom: 14px;
+}
+
+.lx-root .lx-question {
+  width: 100%;
+  padding: 25px 30px 22px;
+  border-radius: 15px;
+}
+
+.lx-root .lx-question h2 {
+  max-width: none;
+  font-size: clamp(20px, 2vw, 28px);
+  line-height: 1.4;
+  margin: 18px 0 9px;
+}
+
+.lx-root .lx-guidance {
+  margin-bottom: 17px;
+}
+
+.lx-root .lx-option {
+  min-height: 58px;
+  padding: 10px 15px;
+}
+
+.lx-root .lx-options {
+  gap: 9px;
+}
+
+.lx-root .lx-question-footer {
+  margin-top: 20px;
+  padding-top: 17px;
+}
+
+/* 5. Tablet */
+@media (max-width: 1100px) {
+  .lx-root .lx-sidebar {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .lx-root .lx-sidebar-head,
+  .lx-root .lx-question-grid,
+  .lx-root .lx-legend,
+  .lx-root .lx-sidebar-bottom {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  .lx-root .lx-question-grid {
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+  }
+
+  .lx-root .lx-sidebar-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .lx-root .lx-submit {
+    width: auto;
+    padding: 0 18px;
+  }
+}
+
+/* 6. Mobile */
+@media (max-width: 600px) {
+  .lx-root .lx-hero {
+    padding: 18px;
+  }
+
+  .lx-root .lx-hero-emblem {
+    display: none;
+  }
+
+  .lx-root .lx-hero h1 {
+    font-size: 23px;
+  }
+
+  .lx-root .lx-sidebar {
+    padding: 15px;
+  }
+
+  .lx-root .lx-question-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .lx-root .lx-sidebar-bottom {
+    display: grid;
+  }
+
+  .lx-root .lx-submit {
+    width: 100%;
+  }
+
+  .lx-root .lx-question {
+    padding: 20px 16px;
+  }
+
+  .lx-root .lx-question h2 {
+    font-size: 20px;
+  }
+
+  .lx-root .lx-option {
+    padding: 10px;
+  }
+}

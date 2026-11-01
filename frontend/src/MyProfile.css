@@ -1,0 +1,114 @@
+/* My Profile — Personal information + slim certificate list */
+.mp-page { width:100%;max-width:1480px;margin:0 auto;padding:18px 24px 28px;font-family:Inter,"Segoe UI",Arial,sans-serif;color:#162d50; }
+.mp-page *, .mp-page *::before, .mp-page *::after {box-sizing:border-box;}
+.mp-card {background:#fff;border:1px solid #e0e9f5;border-radius:16px;padding:22px 26px;box-shadow:0 8px 25px rgba(27,62,110,.035);}
+.mp-certificates {margin-top:15px;}
+.mp-card-title-row {display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px;}
+.mp-title-left {display:flex;align-items:center;gap:12px;min-width:0;}
+.mp-card-icon {display:grid;place-items:center;flex:0 0 40px;width:40px;height:40px;border-radius:11px;background:#eef4ff;color:#2563eb;}
+.mp-title-left h2 {margin:0;color:#122b4d;font-size:17px;font-weight:800;}
+.mp-title-left p {margin:5px 0 0;color:#8295b0;font-size:11px;}
+.mp-action-btn,.mp-btn-primary,.mp-btn-secondary,.mp-cert-btn {appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:9px;min-height:36px;padding:8px 13px;font:700 12px Inter,"Segoe UI",Arial,sans-serif;cursor:pointer;transition:background .2s,border-color .2s,box-shadow .2s,transform .2s;}
+.mp-action-btn,.mp-btn-secondary,.mp-cert-btn {background:#fff;color:#2856ad;border:1px solid #d6e3f6;}
+.mp-action-btn:hover,.mp-btn-secondary:hover,.mp-cert-btn:hover {background:#f2f7ff;border-color:#b4cef6;}
+.mp-btn-primary,.mp-cert-btn.primary {background:#2563eb;color:white;border:1px solid #2563eb;}
+.mp-btn-primary:hover:not(:disabled),.mp-cert-btn.primary:hover:not(:disabled) {background:#1d4ed8;box-shadow:0 5px 12px #2563eb22;}
+.mp-page button:disabled {opacity:.58;cursor:not-allowed;}
+.mp-page button:focus-visible {outline:2px solid #60a5fa;outline-offset:3px;}
+.mp-info-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:30px;}
+.mp-info-item {display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;padding:15px 0;border-top:1px solid #edf1f7;}
+.mp-info-label {display:flex;align-items:center;gap:10px;color:#7285a5;font-size:12px;}
+.mp-info-label svg {color:#7398cf;font-size:17px;}
+.mp-info-item strong {font-size:12px;color:#18375e;text-align:right;overflow-wrap:anywhere;min-width:0;}
+.mp-message {margin:0 0 14px;color:#b91c1c;font-size:12px;line-height:1.6;}
+.mp-message.success {color:#16803c;}
+.mp-edit-form {border:1px solid #e1eaf8;background:#f8fbff;border-radius:13px;padding:18px;}
+.mp-edit-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px 19px;}
+.mp-edit-field {display:flex;flex-direction:column;gap:7px;color:#405a80;font-size:12px;font-weight:700;min-width:0;}
+.mp-edit-field small {font-size:10px;color:#8b9db6;font-weight:400;}
+.mp-edit-field input,.mp-edit-field select {height:44px;width:100%;min-width:0;border:1px solid #d8e4f4;background:#fff;border-radius:9px;padding:0 12px;color:#183354;font:13px Inter,"Segoe UI",Arial,sans-serif;outline:none;}
+.mp-edit-field input:focus,.mp-edit-field select:focus {border-color:#2563eb;box-shadow:0 0 0 3px #2563eb18;}
+.mp-edit-note {font-size:11px;color:#8196af;margin:14px 0 0;}
+.mp-edit-actions {display:flex;justify-content:flex-end;gap:10px;margin-top:16px;}
+.mp-btn-secondary {color:#586e8b;}
+.mp-certificates .mp-card-title-row {margin-bottom:12px;}
+.mp-certs-count {flex-shrink:0;font-size:11px;color:#7284a3;background:#f3f7ff;border-radius:30px;padding:6px 10px;}
+.mp-cert-list {display:grid;gap:0;}
+.mp-cert-row {display:flex;align-items:center;gap:12px;padding:13px 2px;border-top:1px solid #edf1f7;min-width:0;}
+.mp-cert-symbol {flex:0 0 36px;width:36px;height:36px;display:grid;place-items:center;border-radius:10px;color:#899dbb;background:#eff3f9;}
+.mp-cert-symbol.issued {color:#2563eb;background:#edf4ff;}
+.mp-cert-info {flex:1;min-width:0;}
+.mp-cert-info strong {display:block;color:#17365d;font-size:12px;line-height:1.4;}
+.mp-cert-info small {display:block;margin-top:3px;color:#8494aa;font-size:10px;overflow-wrap:anywhere;}
+.mp-cert-actions {display:flex;align-items:center;justify-content:flex-end;gap:7px;flex-wrap:wrap;}
+.mp-cert-btn {min-height:32px;padding:6px 10px;font-size:11px;white-space:nowrap;}
+.mp-cert-btn svg {font-size:16px;}
+.mp-cert-btn.icon-only {width:33px;padding:6px;}
+.mp-cert-locked {color:#889ab2;background:#f1f4f8;font-size:10px;font-weight:700;border-radius:25px;padding:7px 11px;}
+.mp-results-link {display:inline-flex;gap:6px;align-items:center;background:none;border:0;padding:9px 0 0;color:#2563eb;font:700 11px Inter,"Segoe UI",Arial,sans-serif;cursor:pointer;}
+@media(max-width:760px){.mp-page{padding:12px 10px 24px}.mp-card{padding:16px}.mp-info-grid,.mp-edit-grid{grid-template-columns:1fr}.mp-card-title-row{flex-wrap:wrap}.mp-cert-row{align-items:flex-start;flex-wrap:wrap}.mp-cert-actions{width:100%;justify-content:flex-start;padding-left:48px;}}
+@media(max-width:420px){.mp-info-item{align-items:flex-start;flex-direction:column;gap:5px}.mp-info-item strong{text-align:left;padding-left:27px}.mp-edit-actions{flex-direction:column-reverse}.mp-edit-actions button{width:100%}.mp-cert-actions{padding-left:0;}}
+@media(prefers-reduced-motion:reduce){.mp-page button{transition:none;}}
+
+/* ==========================================
+   MY PROFILE — FILL AVAILABLE SCREEN HEIGHT
+   ========================================== */
+
+@media (min-width: 769px) {
+  .mp-page {
+    display: flex;
+    flex-direction: column;
+
+    /* Fill the visible dashboard content area */
+    min-height: calc(100dvh - 24px);
+
+    gap: 18px;
+    padding-bottom: 18px;
+  }
+
+  /* Keep personal information naturally sized */
+  .mp-page > .mp-personal {
+    flex: 0 0 auto;
+  }
+
+  /* Certificates fills remaining vertical space */
+  .mp-page > .mp-achievements,
+  .mp-page > .mp-certificates {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    min-height: 280px;
+  }
+
+  /* Distribute certificate rows neatly */
+  .mp-cert-list {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-evenly;
+    gap: 12px;
+  }
+
+  .mp-cert {
+    min-height: 58px;
+  }
+
+  /* Keep the results link at the bottom */
+  .mp-link-button {
+    align-self: flex-start;
+    margin-top: 14px;
+  }
+}
+
+/* Mobile: retain natural page scrolling */
+@media (max-width: 768px) {
+  .mp-page {
+    min-height: auto;
+  }
+
+  .mp-cert-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+}

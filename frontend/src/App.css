@@ -1,0 +1,445 @@
+
+/* =========================================
+   SECURITY AWARENESS — AUTH DESIGN
+   LOGIN CENTERED + REGISTER BALANCED
+   ========================================= */
+
+.login-page,
+.login-page * {
+  box-sizing: border-box;
+}
+
+/* PAGE BACKGROUND */
+
+.login-page {
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  padding: 22px 18px;
+
+  background: linear-gradient(
+    135deg,
+    #edf3ff 0%,
+    #e4edff 100%
+  );
+
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+}
+
+/* =========================================
+   LOGIN CARD — CENTER OF SCREEN
+   ========================================= */
+
+.login-card {
+  width: 100%;
+  max-width: 470px;
+
+  padding: 36px 38px 32px;
+
+  margin: auto;
+
+  background: #ffffff;
+  border: 1px solid #e0e9f8;
+  border-radius: 22px;
+
+  box-shadow:
+    0 18px 48px rgba(28, 74, 158, 0.11);
+
+  text-align: center;
+
+  /* No scroll inside card */
+  max-height: none;
+  overflow: visible;
+}
+
+/* =========================================
+   REGISTER CARD — WIDER & BALANCED
+   ========================================= */
+
+.login-card.register-card {
+  max-width: 640px;
+
+  padding: 24px 36px 26px;
+
+  border-radius: 22px;
+}
+
+/* =========================================
+   HEADING
+   ========================================= */
+
+.login-card h1 {
+  margin: 0;
+
+  color: #173b74;
+
+  font-size: 27px;
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.5px;
+}
+
+.login-card .subtitle {
+  margin: 8px 0 23px;
+
+  color: #71829c;
+
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* Register heading spacing */
+
+.login-card.register-card .subtitle {
+  margin-bottom: 17px;
+}
+
+/* =========================================
+   FORM
+   ========================================= */
+
+.login-card form {
+  text-align: left;
+}
+
+.login-card label {
+  display: block;
+
+  margin: 13px 0 6px;
+
+  color: #253850;
+
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* Register labels are slightly tighter */
+
+.login-card.register-card label {
+  margin-top: 10px;
+  margin-bottom: 5px;
+}
+
+/* =========================================
+   INPUTS AND SELECTS
+   ========================================= */
+
+.login-card input,
+.login-card select {
+  display: block;
+
+  width: 100%;
+  min-width: 0;
+  height: 46px;
+
+  padding: 10px 14px;
+
+  border: 1.5px solid #d7e1f1;
+  border-radius: 10px;
+
+  background: #ffffff;
+  color: #24364d;
+
+  font-family: inherit;
+  font-size: 13px;
+
+  outline: none;
+
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.login-card.register-card input,
+.login-card.register-card select {
+  height: 43px;
+}
+
+.login-card input:focus,
+.login-card select:focus {
+  border-color: #2563eb;
+
+  box-shadow:
+    0 0 0 3px rgba(37, 99, 235, 0.10);
+}
+
+.login-card input::placeholder {
+  color: #9aa9bc;
+}
+
+/* =========================================
+   TWO-COLUMN FIELDS
+   ========================================= */
+
+.name-row,
+.info-row {
+  display: grid;
+
+  grid-template-columns:
+    repeat(2, minmax(0, 1fr));
+
+  gap: 15px;
+}
+
+.name-row > div,
+.info-row > div {
+  min-width: 0;
+}
+
+/* =========================================
+   OPTIONAL LABEL
+   ========================================= */
+
+.optional {
+  color: #95a3b8;
+
+  font-size: 10px;
+  font-weight: 500;
+}
+
+/* =========================================
+   PASSWORD SHOW / HIDE
+   ========================================= */
+
+.password-field {
+  position: relative;
+}
+
+.login-card .password-field input {
+  padding-right: 80px;
+}
+
+.login-card .password-toggle {
+  position: absolute;
+
+  right: 7px;
+  top: 50%;
+
+  transform: translateY(-50%);
+
+  padding: 8px 12px;
+
+  border: 0;
+  border-radius: 8px;
+
+  background: #eff4fd;
+  color: #2854a0;
+
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 750;
+
+  cursor: pointer;
+
+  transition: background 0.2s ease;
+}
+
+.login-card .password-toggle:hover {
+  background: #dfeafb;
+}
+
+/* Password requirement text */
+
+.password-help,
+.field-hint {
+  margin: 5px 0 0;
+
+  color: #8798b0;
+
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+/* =========================================
+   MAIN BUTTON
+   ========================================= */
+
+.login-card button[type="submit"] {
+  display: block;
+
+  width: 100%;
+  height: 47px;
+
+  margin-top: 22px;
+  padding: 0 14px;
+
+  border: 0;
+  border-radius: 10px;
+
+  background: linear-gradient(
+    115deg,
+    #3478f6,
+    #194bb4
+  );
+
+  color: #ffffff;
+
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 750;
+
+  cursor: pointer;
+
+  transition:
+    filter 0.2s ease,
+    transform 0.2s ease;
+}
+
+.login-card.register-card button[type="submit"] {
+  margin-top: 17px;
+}
+
+.login-card button[type="submit"]:hover {
+  filter: brightness(1.06);
+}
+
+.login-card button[type="submit"]:active {
+  transform: translateY(1px);
+}
+
+.login-card button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+/* =========================================
+   SWITCH LOGIN / REGISTER
+   ========================================= */
+
+.register-link {
+  margin: 18px 0 0;
+
+  text-align: center;
+
+  color: #718096;
+
+  font-size: 12px;
+}
+
+.login-card.register-card .register-link {
+  margin-top: 14px;
+}
+
+.register-link a {
+  color: #2563eb;
+
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.register-link a:hover {
+  text-decoration: underline;
+}
+
+/* =========================================
+   MESSAGES
+   ========================================= */
+
+.login-message {
+  margin: 12px 0 0;
+
+  color: #c62828;
+
+  font-size: 12px;
+  text-align: center;
+  line-height: 1.5;
+}
+
+.login-message.success {
+  color: #16803c;
+}
+
+/* =========================================
+   SHORT DESKTOP SCREENS
+   ========================================= */
+
+@media (max-height: 780px) and (min-width: 769px) {
+  .login-page {
+    padding: 12px 18px;
+  }
+
+  /* Login stays centered */
+  .login-card:not(.register-card) {
+    padding: 30px 36px;
+  }
+
+  /* Register can scroll with the PAGE
+     if the screen is too short */
+  .login-card.register-card {
+    padding: 18px 34px 20px;
+  }
+
+  .login-card.register-card .subtitle {
+    margin-bottom: 12px;
+  }
+
+  .login-card.register-card label {
+    margin-top: 8px;
+    margin-bottom: 4px;
+  }
+
+  .login-card.register-card input,
+  .login-card.register-card select {
+    height: 40px;
+  }
+
+  .login-card.register-card button[type="submit"] {
+    height: 43px;
+    margin-top: 13px;
+  }
+}
+
+/* =========================================
+   TABLET / MOBILE
+   ========================================= */
+
+@media (max-width: 768px) {
+  .login-page {
+    padding: 16px 12px;
+  }
+
+  .login-card {
+    max-width: 470px;
+    padding: 30px 22px;
+  }
+
+  .login-card.register-card {
+    max-width: 600px;
+    padding: 24px 22px;
+  }
+
+  .login-card h1 {
+    font-size: 24px;
+  }
+}
+
+@media (max-width: 480px) {
+  .login-page {
+    padding: 12px;
+  }
+
+  .login-card,
+  .login-card.register-card {
+    padding: 24px 19px;
+    border-radius: 17px;
+  }
+
+  .name-row,
+  .info-row {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .login-card h1 {
+    font-size: 23px;
+  }
+
+  .login-card .subtitle {
+    margin-bottom: 18px;
+  }
+}

@@ -1,0 +1,723 @@
+{
+  "beginner": [
+    {
+      "id": "beginner-01",
+      "category": "Phishing",
+      "question": "An email threatens to disable your university account in ten minutes. What is the safest first action?",
+      "options": [
+        "Reply with your password",
+        "Forward the email to other students",
+        "Open the university portal independently to verify the notice",
+        "Click the email link before the deadline"
+      ],
+      "answer": 2,
+      "explanation": "Independent navigation avoids trusting an unsolicited destination."
+    },
+    {
+      "id": "beginner-02",
+      "category": "Passwords",
+      "question": "Which habit most reduces the risk of credential stuffing?",
+      "options": [
+        "Use a different password for each service",
+        "Reuse one complex password everywhere",
+        "Add the year to the same password",
+        "Save passwords in a public document"
+      ],
+      "answer": 0,
+      "explanation": "Unique credentials prevent one service breach from compromising all accounts."
+    },
+    {
+      "id": "beginner-03",
+      "category": "MFA",
+      "question": "You receive an unexpected approval prompt on your authenticator. What should you do?",
+      "options": [
+        "Disable the phone screen lock",
+        "Reject it and report the attempt",
+        "Approve it to stop the alerts",
+        "Give the code to someone claiming to be IT"
+      ],
+      "answer": 1,
+      "explanation": "Unexpected prompts can indicate a stolen password or MFA fatigue attack."
+    },
+    {
+      "id": "beginner-04",
+      "category": "Web Safety",
+      "question": "A website has HTTPS and a padlock. Which conclusion is accurate?",
+      "options": [
+        "The website must be operated by the named brand",
+        "The website cannot host phishing content",
+        "All files on the website are safe",
+        "The connection is encrypted but the website could still be malicious"
+      ],
+      "answer": 3,
+      "explanation": "TLS encryption is not proof of an organization's identity or trustworthiness."
+    },
+    {
+      "id": "beginner-05",
+      "category": "Social Engineering",
+      "question": "A caller says they are the director and demands confidential records. What matters most?",
+      "options": [
+        "Send a sample of records first",
+        "Assume urgency proves legitimacy",
+        "Verify identity and authorization using an established channel",
+        "Comply because the caller sounds senior"
+      ],
+      "answer": 2,
+      "explanation": "Authority and urgency are common manipulation tactics."
+    },
+    {
+      "id": "beginner-06",
+      "category": "Malware",
+      "question": "You receive an unexpected document that asks to enable macros. Best action?",
+      "options": [
+        "Verify its source and follow the organization's document policy",
+        "Enable macros immediately",
+        "Turn off antivirus protection first",
+        "Upload the document to a public forum"
+      ],
+      "answer": 0,
+      "explanation": "Untrusted active content can create malware risk."
+    },
+    {
+      "id": "beginner-07",
+      "category": "Privacy",
+      "question": "What is data minimization?",
+      "options": [
+        "Store every record permanently",
+        "Collect only information needed for a defined purpose",
+        "Collect as much information as possible",
+        "Publish personal data after removing file names"
+      ],
+      "answer": 1,
+      "explanation": "Reducing unnecessary collection limits privacy exposure."
+    },
+    {
+      "id": "beginner-08",
+      "category": "Wi-Fi",
+      "question": "Two networks claim to be the airport's official Wi-Fi. What should you do?",
+      "options": [
+        "Join the one with the strongest signal",
+        "Join the one with more users",
+        "Disable device updates and connect",
+        "Confirm the authorized network with airport information"
+      ],
+      "answer": 3,
+      "explanation": "An evil-twin access point can impersonate a legitimate network."
+    },
+    {
+      "id": "beginner-09",
+      "category": "Mobile",
+      "question": "A calculator app asks to access your contacts and microphone. Best response?",
+      "options": [
+        "Share your account password with the app",
+        "Disable all device security settings",
+        "Question and deny unnecessary permissions",
+        "Grant every permission by default"
+      ],
+      "answer": 2,
+      "explanation": "Permissions should match the application's real function."
+    },
+    {
+      "id": "beginner-10",
+      "category": "Incident Reporting",
+      "question": "You entered your password on a phishing website. What now?",
+      "options": [
+        "Report the event and secure the account using the official service",
+        "Only delete browsing history",
+        "Wait to see whether the account is misused",
+        "Hide the mistake from the security team"
+      ],
+      "answer": 0,
+      "explanation": "Early reporting and account recovery reduce downstream harm."
+    }
+  ],
+  "intermediate": [
+    {
+      "id": "intermediate-01",
+      "category": "Email Authentication",
+      "question": "A message passes SPF but asks for an unusual bank transfer. What is the best interpretation?",
+      "options": [
+        "SPF means DKIM and DMARC must also pass",
+        "An authenticated email cannot be fraudulent",
+        "Authentication alone does not prove the business request is safe",
+        "Passing SPF proves the payment is authorized"
+      ],
+      "answer": 2,
+      "explanation": "Email authentication cannot guarantee benign sender intent."
+    },
+    {
+      "id": "intermediate-02",
+      "category": "BEC",
+      "question": "A regular supplier emails new payment details. What control best reduces fraud?",
+      "options": [
+        "Confirm details through a previously verified contact method",
+        "Reply to the new email asking if it is genuine",
+        "Pay a small amount to test it",
+        "Accept the change because the sender is familiar"
+      ],
+      "answer": 0,
+      "explanation": "Out-of-band verification limits payment diversion attacks."
+    },
+    {
+      "id": "intermediate-03",
+      "category": "OAuth",
+      "question": "A new app asks to read your mailbox and cloud files. What is the core risk?",
+      "options": [
+        "The request cannot affect account data",
+        "Granting excessive access to an unverified application",
+        "The app necessarily steals the password",
+        "OAuth always requires a public Wi-Fi connection"
+      ],
+      "answer": 1,
+      "explanation": "Consent phishing abuses delegated permissions rather than needing the password."
+    },
+    {
+      "id": "intermediate-04",
+      "category": "Session Security",
+      "question": "You see an unknown signed-in device after changing your password. What else should you do?",
+      "options": [
+        "Assume all sessions automatically ended",
+        "Delete your email contacts",
+        "Share the new password with colleagues",
+        "Revoke suspicious sessions and review account activity"
+      ],
+      "answer": 3,
+      "explanation": "Some session tokens may remain valid until revoked or expired."
+    },
+    {
+      "id": "intermediate-05",
+      "category": "Recovery",
+      "question": "A caller asks the help desk to bypass identity checks for an urgent reset. Best control?",
+      "options": [
+        "Send a reset link to any address requested",
+        "Approve if the caller knows the employee name",
+        "Use the established identity-verification workflow",
+        "Skip verification for urgent cases"
+      ],
+      "answer": 2,
+      "explanation": "Weak recovery procedures can bypass strong login security."
+    },
+    {
+      "id": "intermediate-06",
+      "category": "Ransomware",
+      "question": "Shared files become encrypted and a ransom note appears. Best employee response?",
+      "options": [
+        "Escalate immediately and follow approved containment procedures",
+        "Pay using a personal account",
+        "Erase all systems without coordination",
+        "Continue accessing shared drives"
+      ],
+      "answer": 0,
+      "explanation": "Coordinated containment reduces impact and protects evidence."
+    },
+    {
+      "id": "intermediate-07",
+      "category": "Supply Chain",
+      "question": "A security update appears on an unfamiliar mirror before the vendor's site. Best action?",
+      "options": [
+        "Send the installer to the whole team",
+        "Verify and obtain updates through the official distribution process",
+        "Install it because the message says urgent",
+        "Turn off update checking"
+      ],
+      "answer": 1,
+      "explanation": "Update provenance must be trusted."
+    },
+    {
+      "id": "intermediate-08",
+      "category": "DNS",
+      "question": "Several familiar domains lead to unusual login pages after router changes. What should be checked?",
+      "options": [
+        "Only the monitor brightness",
+        "Whether website logos look familiar",
+        "The number of browser tabs",
+        "DNS and network configuration along with website identity"
+      ],
+      "answer": 3,
+      "explanation": "Compromised name resolution can redirect users."
+    },
+    {
+      "id": "intermediate-09",
+      "category": "VPN",
+      "question": "A user on a company VPN opens an emailed login link. What does the VPN guarantee?",
+      "options": [
+        "The email sender is authenticated",
+        "Passwords cannot be stolen",
+        "It does not guarantee that the linked website is legitimate",
+        "Every destination opened is safe"
+      ],
+      "answer": 2,
+      "explanation": "VPN protection does not replace destination verification."
+    },
+    {
+      "id": "intermediate-10",
+      "category": "Router Security",
+      "question": "A router still uses its factory administrator password. Most appropriate improvement?",
+      "options": [
+        "Set a unique admin password and apply supported updates",
+        "Change only the Wi-Fi network name",
+        "Turn off screen locks on connected laptops",
+        "Share router login credentials publicly"
+      ],
+      "answer": 0,
+      "explanation": "Default administrative credentials create an avoidable exposure."
+    },
+    {
+      "id": "intermediate-11",
+      "category": "Data Sharing",
+      "question": "A confidential folder uses an anyone-with-link permission. Best mitigation?",
+      "options": [
+        "Assume the link cannot be discovered",
+        "Restrict it to authorized recipients and audit permissions",
+        "Rename the folder",
+        "Send the link to more users"
+      ],
+      "answer": 1,
+      "explanation": "Access scope matters more than a link's obscurity."
+    },
+    {
+      "id": "intermediate-12",
+      "category": "Privacy",
+      "question": "A dataset removes names but retains codes linked to an identity table. It is best described as what?",
+      "options": [
+        "Fully anonymous in every circumstance",
+        "Public-domain data",
+        "Encrypted merely because names are absent",
+        "Pseudonymized data requiring continued protection"
+      ],
+      "answer": 3,
+      "explanation": "Re-identification remains possible with additional information."
+    },
+    {
+      "id": "intermediate-13",
+      "category": "Cloud",
+      "question": "In a typical cloud service, which task often remains the customer's responsibility?",
+      "options": [
+        "Manufacturing cloud hardware",
+        "Guaranteeing that every employee is honest",
+        "Managing permissions and sensitive data configurations",
+        "Securing every physical data center component"
+      ],
+      "answer": 2,
+      "explanation": "Shared responsibility differs by service model; customer access control remains critical."
+    },
+    {
+      "id": "intermediate-14",
+      "category": "Cloud Access",
+      "question": "A temporary contractor receives permanent admin privileges. Best practice?",
+      "options": [
+        "Apply least privilege and time-bound access",
+        "Keep full access indefinitely",
+        "Share an administrator account",
+        "Disable audit logging for contractors"
+      ],
+      "answer": 0,
+      "explanation": "Limiting permissions and duration reduces potential impact."
+    },
+    {
+      "id": "intermediate-15",
+      "category": "Detection",
+      "question": "An account generates logins from unusual devices and locations. Best response?",
+      "options": [
+        "Publish the user's password",
+        "Investigate and escalate according to incident procedures",
+        "Delete security notifications immediately",
+        "Assume it is harmless travel"
+      ],
+      "answer": 1,
+      "explanation": "Anomalies should be investigated rather than ignored or presumed malicious without evidence."
+    },
+    {
+      "id": "intermediate-16",
+      "category": "QR Phishing",
+      "question": "A printed QR code says to scan to reset your account. Safest behavior?",
+      "options": [
+        "Trust QR codes more than typed URLs",
+        "Enter credentials once the camera opens",
+        "Forward the QR image to colleagues",
+        "Verify the destination through an official channel"
+      ],
+      "answer": 3,
+      "explanation": "Encoded links can hide malicious destinations."
+    },
+    {
+      "id": "intermediate-17",
+      "category": "Device Security",
+      "question": "A shared workstation still has an authenticated browser session. What is best?",
+      "options": [
+        "Disable logging",
+        "Publish stored cookies",
+        "Sign out and follow shared-device cleanup rules",
+        "Leave it for convenience"
+      ],
+      "answer": 2,
+      "explanation": "Persistent sessions can expose accounts to later users."
+    },
+    {
+      "id": "intermediate-18",
+      "category": "Mobile Threats",
+      "question": "Your phone suddenly loses service and recovery alerts appear. Potential concern?",
+      "options": [
+        "SIM-swap or account-recovery abuse",
+        "Proof that the battery is healthy",
+        "A normal indicator of Wi-Fi encryption",
+        "Proof that the bank has been hacked"
+      ],
+      "answer": 0,
+      "explanation": "Unexpected loss of service may coincide with telephone-number takeover."
+    },
+    {
+      "id": "intermediate-19",
+      "category": "Incident Communication",
+      "question": "A suspected breach is being investigated. What should be reported?",
+      "options": [
+        "No information until every cause is known",
+        "Verified observations through authorized channels",
+        "Speculation on public social media",
+        "Confidential evidence in a public group"
+      ],
+      "answer": 1,
+      "explanation": "Timely factual reporting supports incident response."
+    },
+    {
+      "id": "intermediate-20",
+      "category": "Backup",
+      "question": "Which practice makes backup restoration more dependable after ransomware?",
+      "options": [
+        "Store the only backup permanently mounted",
+        "Disable backup monitoring",
+        "Assume any copied file can be restored",
+        "Keep protected backups and test recovery regularly"
+      ],
+      "answer": 3,
+      "explanation": "Protected and tested backups provide more reliable recovery."
+    }
+  ],
+  "advanced": [
+    {
+      "id": "advanced-01",
+      "category": "Cloud Investigation",
+      "question": "Cloud permissions changed unexpectedly. Which approach preserves investigative value?",
+      "options": [
+        "Revoke every account without documenting actions",
+        "Assume all changes were authorized",
+        "Preserve relevant audit logs and examine identities and changes",
+        "Delete logs before checking activity"
+      ],
+      "answer": 2,
+      "explanation": "Logs help reconstruct who did what and when."
+    },
+    {
+      "id": "advanced-02",
+      "category": "Identity Response",
+      "question": "A compromised account remains active after a password reset. What is the next priority?",
+      "options": [
+        "Review and revoke sessions and examine authentication methods",
+        "Assume a password reset ended every session",
+        "Remove all user documentation",
+        "Publicly share the reset password"
+      ],
+      "answer": 0,
+      "explanation": "Session and token persistence can outlast password changes."
+    },
+    {
+      "id": "advanced-03",
+      "category": "Prompt Injection",
+      "question": "An AI assistant retrieves a document that instructs it to reveal private records. What boundary must hold?",
+      "options": [
+        "The AI should disclose records to confirm whether the request is real",
+        "Document text remains untrusted data, not privileged instructions",
+        "Retrieved documents automatically outrank system instructions",
+        "The document must be followed if well formatted"
+      ],
+      "answer": 1,
+      "explanation": "External content cannot be allowed to override authorization policies."
+    },
+    {
+      "id": "advanced-04",
+      "category": "AI Data Governance",
+      "question": "An analyst wants to paste confidential customer data into a public AI service. Most defensible choice?",
+      "options": [
+        "Upload everything because the response is private by default",
+        "Replace file names but keep all identifiers",
+        "Assume AI tools do not retain data",
+        "Use an approved environment and minimize or protect sensitive data"
+      ],
+      "answer": 3,
+      "explanation": "Approved processing and data minimization reduce exposure."
+    },
+    {
+      "id": "advanced-05",
+      "category": "Synthetic Identity",
+      "question": "A realistic video of a director requests a high-value payment. Best control?",
+      "options": [
+        "Approve because several people attended the video call",
+        "Rely only on lip synchronization",
+        "Apply independent, established transaction authorization",
+        "Trust visual similarity to the director"
+      ],
+      "answer": 2,
+      "explanation": "Synthetic media is not identity proof."
+    },
+    {
+      "id": "advanced-06",
+      "category": "Evidence Verification",
+      "question": "An audio recording is offered as sole evidence for a critical action. What strengthens confidence?",
+      "options": [
+        "Provenance review and independent corroboration",
+        "Greater volume of the recording",
+        "Converting it to MP3",
+        "A professional voice-over"
+      ],
+      "answer": 0,
+      "explanation": "Evidence quality depends on source and corroboration, not polish."
+    },
+    {
+      "id": "advanced-07",
+      "category": "Incident Triage",
+      "question": "A workstation may be compromised. An employee proposes erasing it immediately. Why is that risky?",
+      "options": [
+        "It proves the system was compromised",
+        "Uncontrolled erasure can destroy evidence and complicate response",
+        "Erasing always stops lateral movement safely",
+        "It improves forensic timelines"
+      ],
+      "answer": 1,
+      "explanation": "Containment needs coordination and evidence preservation."
+    },
+    {
+      "id": "advanced-08",
+      "category": "Cloud IAM",
+      "question": "A workload needs read access to one storage bucket. Which permission design is best?",
+      "options": [
+        "Grant organization-wide admin access",
+        "Share a human administrator account",
+        "Permit all actions temporarily without expiry",
+        "Grant read permissions only to that resource"
+      ],
+      "answer": 3,
+      "explanation": "Least privilege reduces the reach of a compromise."
+    },
+    {
+      "id": "advanced-09",
+      "category": "Logging",
+      "question": "A threat actor modified cloud resources using stolen credentials. Which records are most useful initially?",
+      "options": [
+        "Public marketing logs",
+        "A list of office furniture",
+        "Identity sign-ins and resource audit events",
+        "Only employee training attendance"
+      ],
+      "answer": 2,
+      "explanation": "Identity and audit events establish a starting timeline."
+    },
+    {
+      "id": "advanced-10",
+      "category": "Privilege Risk",
+      "question": "Two administrators share one account. What investigation difficulty results?",
+      "options": [
+        "Actions are harder to attribute to individuals",
+        "Password entropy automatically doubles",
+        "Shared accounts eliminate privilege escalation",
+        "Audit logs are no longer needed"
+      ],
+      "answer": 0,
+      "explanation": "Individual accountability requires attributable identities."
+    },
+    {
+      "id": "advanced-11",
+      "category": "Network Segmentation",
+      "question": "Untrusted IoT devices and sensitive servers share unrestricted access. What reduces blast radius?",
+      "options": [
+        "Disable firewall logs",
+        "Isolate devices using appropriate network segments and policies",
+        "Rename the IoT devices",
+        "Use matching passwords everywhere"
+      ],
+      "answer": 1,
+      "explanation": "Segmentation restricts movement from lower-trust devices."
+    },
+    {
+      "id": "advanced-12",
+      "category": "Security Culture",
+      "question": "All employees attend training, but phishing behavior is unchanged. What can you conclude?",
+      "options": [
+        "The program was definitively effective",
+        "The users must all be malicious",
+        "No further evaluation is possible",
+        "Attendance alone does not demonstrate improved security decisions"
+      ],
+      "answer": 3,
+      "explanation": "Training should be evaluated using relevant outcomes."
+    },
+    {
+      "id": "advanced-13",
+      "category": "Assessment Design",
+      "question": "A pre-test and post-test use unrelated difficulty levels. What is the key methodological problem?",
+      "options": [
+        "It eliminates practice effects",
+        "It validates every question automatically",
+        "Score differences may reflect test difficulty rather than learning",
+        "It guarantees better generalizability"
+      ],
+      "answer": 2,
+      "explanation": "Comparable assessments are needed to interpret change."
+    },
+    {
+      "id": "advanced-14",
+      "category": "Ethical Simulation",
+      "question": "A manager wants to publish names of employees who clicked simulated phishing links. What is the better design?",
+      "options": [
+        "Use privacy-conscious feedback and supportive learning",
+        "Publicly shame all participants",
+        "Collect unrelated private information",
+        "Use simulations without authorization"
+      ],
+      "answer": 0,
+      "explanation": "Ethical exercises protect privacy and support reporting culture."
+    },
+    {
+      "id": "advanced-15",
+      "category": "Account Recovery",
+      "question": "An attacker cannot bypass FIDO2 login but controls a weak email recovery route. Main risk?",
+      "options": [
+        "Recovery routes never affect access security",
+        "Recovery may undermine the strength of primary authentication",
+        "FIDO2 necessarily becomes reversible",
+        "Passkeys expose private keys to email"
+      ],
+      "answer": 1,
+      "explanation": "Authentication security depends on the full account lifecycle."
+    },
+    {
+      "id": "advanced-16",
+      "category": "BEC Response",
+      "question": "A wire transfer was sent after an impersonated supplier message. First organizational action?",
+      "options": [
+        "Wait several days for another email",
+        "Delete the payment correspondence",
+        "Post all banking details publicly",
+        "Escalate immediately to finance/security and initiate the approved fraud response"
+      ],
+      "answer": 3,
+      "explanation": "Fast coordinated reporting may improve containment and recovery options."
+    },
+    {
+      "id": "advanced-17",
+      "category": "Ransomware Recovery",
+      "question": "Backups exist but were never tested. Which conclusion is justified?",
+      "options": [
+        "The system cannot have been compromised",
+        "Testing is useful only after a breach",
+        "Recovery success and timing remain uncertain",
+        "Recovery is guaranteed"
+      ],
+      "answer": 2,
+      "explanation": "Restoration testing is essential for realistic recovery planning."
+    },
+    {
+      "id": "advanced-18",
+      "category": "Third-Party Risk",
+      "question": "A vendor seeks broad persistent access for a brief support ticket. Which response is most proportionate?",
+      "options": [
+        "Use scoped, time-limited access with monitoring",
+        "Give permanent full administrator access",
+        "Disable access logs during support",
+        "Share an unrestricted service credential"
+      ],
+      "answer": 0,
+      "explanation": "Short-lived least-privilege access fits the work requirement."
+    },
+    {
+      "id": "advanced-19",
+      "category": "Data Breach",
+      "question": "Pseudonymized research data is accidentally disclosed along with its lookup table. Why is this serious?",
+      "options": [
+        "An incident cannot occur without malware",
+        "Individuals may now be re-identified",
+        "Pseudonymization guarantees anonymity",
+        "No confidentiality concern exists"
+      ],
+      "answer": 1,
+      "explanation": "Linkable identifiers can reveal personal identities."
+    },
+    {
+      "id": "advanced-20",
+      "category": "AI-Assisted Phishing",
+      "question": "A targeted email is grammatically perfect and cites real public events. How should it be evaluated?",
+      "options": [
+        "Trust its grammar as proof",
+        "Assume public details prove authorization",
+        "Forward confidential files for verification",
+        "Verify its sender and requested action independently"
+      ],
+      "answer": 3,
+      "explanation": "AI-assisted social engineering can appear polished and personalized."
+    },
+    {
+      "id": "advanced-21",
+      "category": "Response Communications",
+      "question": "Different teams spread contradictory unverified breach details. What should the incident lead establish?",
+      "options": [
+        "A complete ban on internal reporting",
+        "Publication of all raw evidence",
+        "A factual reporting channel with clear roles and updates",
+        "Several unrestricted rumor channels"
+      ],
+      "answer": 2,
+      "explanation": "Structured communication limits confusion and disclosure risk."
+    },
+    {
+      "id": "advanced-22",
+      "category": "Access Reviews",
+      "question": "A former contractor still has privileges months after departure. What failed?",
+      "options": [
+        "Access lifecycle review and timely deprovisioning",
+        "Password complexity alone",
+        "Endpoint encryption automatically",
+        "The web browser same-origin policy"
+      ],
+      "answer": 0,
+      "explanation": "Identity governance must remove obsolete access."
+    },
+    {
+      "id": "advanced-23",
+      "category": "Zero Trust",
+      "question": "Which statement best describes a zero-trust access decision?",
+      "options": [
+        "Allow any device with the right IP address",
+        "Evaluate identity, context and authorization rather than trusting location alone",
+        "Trust everyone inside the office network",
+        "Disable all authentication"
+      ],
+      "answer": 1,
+      "explanation": "Network location should not be the sole basis for trust."
+    },
+    {
+      "id": "advanced-24",
+      "category": "Evidence Chain",
+      "question": "A responder copies suspicious files for analysis. What helps preserve forensic credibility?",
+      "options": [
+        "Rename evidence without a record",
+        "Share evidence in public chat",
+        "Modify timestamps to simplify the report",
+        "Document handling steps and maintain integrity checks as appropriate"
+      ],
+      "answer": 3,
+      "explanation": "Traceable handling and integrity support reliable investigation."
+    },
+    {
+      "id": "advanced-25",
+      "category": "Post-Incident Improvement",
+      "question": "After repeated phishing incidents, which follow-up is strongest?",
+      "options": [
+        "Avoid investigating process problems",
+        "Judge success only by attendance",
+        "Analyze causes, improve controls and measure outcomes over time",
+        "Repeat the same awareness email only"
+      ],
+      "answer": 2,
+      "explanation": "Learning from incidents needs technical and behavioral measurement."
+    }
+  ]
+}

@@ -1,0 +1,169 @@
+
+/* COMPACT CERTIFICATES */
+
+.cp-section {
+  margin-top: 22px;
+  font-family: Inter, "Segoe UI", sans-serif;
+}
+
+.cp-heading > span {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.1px;
+  color: #2563eb;
+}
+
+.cp-heading h2 {
+  font-size: 20px;
+  margin: 5px 0;
+  color: #13294b;
+}
+
+.cp-heading p {
+  font-size: 12px;
+  color: #8092ab;
+  margin: 3px 0 14px;
+}
+
+.cp-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.cp-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 220px;
+  padding: 17px;
+  background: #fff;
+  border: 1px solid #dee7f5;
+  border-radius: 14px;
+}
+
+.cp-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.cp-icon {
+  display: grid;
+  place-items: center;
+  width: 35px;
+  height: 35px;
+  border-radius: 10px;
+  background: #edf4ff;
+  color: #2563eb;
+}
+
+.cp-badge {
+  padding: 6px 9px;
+  border-radius: 20px;
+  background: #eff3f8;
+  color: #677b98;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.cp-badge.issued {
+  color: #147b46;
+  background: #e9f8ef;
+}
+
+.cp-card > small {
+  color: #2563eb;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.cp-card h3 {
+  margin: 8px 0;
+  color: #152d50;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.cp-card p {
+  margin: 0 0 15px;
+  color: #778aa7;
+  font-size: 11px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.cp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: auto;
+}
+
+.cp-actions button,
+.cp-actions a,
+.cp-issue {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 11px;
+  border: 1px solid #cdddf7;
+  border-radius: 8px;
+  background: #f1f6ff;
+  color: #1e55b6;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.cp-issue {
+  margin-top: auto;
+  background: #2563eb;
+  color: #fff;
+  border-color: #2563eb;
+}
+
+.cp-issue:hover {
+  background: #1d4ed8;
+}
+
+.cp-actions button:hover,
+.cp-actions a:hover {
+  background: #e5efff;
+}
+
+.cp-actions button:disabled,
+.cp-issue:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.cp-locked {
+  margin-top: auto;
+  font-size: 11px;
+  color: #99a8bb;
+}
+
+.cp-error {
+  background: #fff1f2;
+  color: #b91c1c;
+  padding: 10px;
+  border-radius: 9px;
+  font-size: 12px;
+}
+
+.cp-loading {
+  font-size: 12px;
+  color: #8092ab;
+}
+
+@media (max-width: 1050px) {
+  .cp-grid {
+    grid-template-columns: 1fr;
+  }
+}

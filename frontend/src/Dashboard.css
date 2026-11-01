@@ -1,0 +1,468 @@
+/* Security Awareness — clean sidebar with automatic hover expansion */
+.app-shell { display:flex; width:100%; min-height:100vh; background:#f6f8fc; color:#15243b; }
+.app-sidebar { position:sticky; top:0; z-index:30; flex:0 0 72px; width:72px; height:100dvh; padding:18px 11px 16px; display:flex; flex-direction:column; background:#101b30; color:#fff; overflow:hidden; transition:width .25s ease,flex-basis .25s ease,padding .25s ease; }
+/* Hover and keyboard focus expand the desktop navigation; no menu button needed. */
+.app-sidebar:hover,.app-sidebar:focus-within { flex-basis:252px; width:252px; padding-left:16px; padding-right:16px; }
+.brand { display:flex; align-items:center; min-height:46px; gap:12px; padding:0 7px; margin-bottom:24px; white-space:nowrap; }
+.brand-monogram { flex:0 0 38px; width:38px; height:38px; display:grid; place-items:center; border-radius:11px; background:linear-gradient(135deg,#285bba,#3478ef); color:white; font-size:13px; font-weight:850; letter-spacing:-.4px; }
+.brand-text { display:flex; flex-direction:row; white-space:nowrap; font-size:13px; font-weight:800; line-height:1.25; opacity:0; visibility:hidden; max-width:0; transition:opacity .15s ease,visibility .15s ease; }
+.app-sidebar:hover .brand-text,.app-sidebar:focus-within .brand-text { opacity:1; visibility:visible; max-width:180px; transition-delay:.1s; }
+.nav-caption { margin:0 0 12px; height:14px; padding:0 10px; color:#91a6c8; font-size:10px; font-weight:800; letter-spacing:1.3px; white-space:nowrap; opacity:0; transition:opacity .16s ease; }
+.app-sidebar:hover .nav-caption,.app-sidebar:focus-within .nav-caption { opacity:1; }
+.nav-list { display:flex; flex-direction:column; gap:6px; }
+.nav-item { display:flex; align-items:center; justify-content:flex-start; width:100%; height:44px; padding:0 13px; gap:17px; background:transparent; border:0; border-radius:11px; color:#b8c5d8; font:inherit; font-size:12.5px; text-align:left; white-space:nowrap; cursor:pointer; }
+.nav-item svg { flex:0 0 22px; font-size:21px; }
+.nav-item span { opacity:0; visibility:hidden; transition:opacity .15s ease; }
+.app-sidebar:hover .nav-item span,.app-sidebar:focus-within .nav-item span { opacity:1; visibility:visible; transition-delay:.09s; }
+.nav-item:hover { color:#fff; background:#1b2d4a; }
+.nav-item.selected { color:#fff; background:#244577; font-weight:750; }
+.sidebar-bottom { margin-top:auto; min-width:0; }
+.sidebar-bottom .MuiDivider-root { border-color:#344158; }
+.sidebar-user { display:flex; align-items:center; gap:12px; min-height:54px; padding:5px 6px 13px; }
+.sidebar-user .MuiAvatar-root { flex:0 0 36px; width:36px; height:36px; font-size:17px; }
+.sidebar-user-info { display:flex; flex-direction:column; min-width:0; max-width:0; opacity:0; visibility:hidden; overflow:hidden; white-space:nowrap; transition:opacity .15s ease; }
+.app-sidebar:hover .sidebar-user-info,.app-sidebar:focus-within .sidebar-user-info { max-width:170px; opacity:1; visibility:visible; transition-delay:.09s; }
+.sidebar-user-info strong { overflow:hidden; text-overflow:ellipsis; font-size:12px; }
+.sidebar-user-info span { font-size:11px; color:#9cafcd; text-transform:capitalize; }
+/* A light, tasteful logout link; not a large rectangular button. */
+.logout-button { display:flex; align-items:center; gap:17px; width:100%; height:42px; padding:0 14px; border:1px solid transparent; border-radius:10px; background:transparent; color:#b7c7e0; font:inherit; font-size:12px; font-weight:650; cursor:pointer; white-space:nowrap; }
+.logout-button svg { flex:0 0 20px; }
+.logout-button span { opacity:0; visibility:hidden; transition:opacity .15s ease; }
+.app-sidebar:hover .logout-button span,.app-sidebar:focus-within .logout-button span { opacity:1; visibility:visible; transition-delay:.1s; }
+.logout-button:hover { color:#ffc9cf; background:rgba(244,83,106,.12); border-color:rgba(244,83,106,.18); }
+.nav-item:focus-visible,.logout-button:focus-visible,.close-menu:focus-visible,.mobile-floating-menu:focus-visible { outline:2px solid #93c5fd; outline-offset:2px; }
+.app-main { flex:1; min-width:0; }
+.page-content { box-sizing:border-box; width:100%; max-width:1600px; margin:0 auto; padding:18px 23px 32px; }
+.welcome-hero { display:flex; align-items:center; justify-content:space-between; gap:18px; min-height:0; padding:13px 22px; background:linear-gradient(115deg,#173d91,#2563eb); border-radius:13px; color:#fff; overflow:hidden; }
+.hero-copy { max-width:700px; min-width:0; }
+.hero-eyebrow { font-size:10px !important; letter-spacing:1.6px; font-weight:750; color:#bfdbfe; margin:0; }
+.hero-copy h2 { margin:5px 0; color:#fff; font-size:clamp(20px,2.2vw,25px); line-height:1.2; font-weight:800; }
+.hero-copy > p:not(.hero-eyebrow) { margin:0; color:#dbeafe; font-size:12px; line-height:1.6; }
+.hero-copy .MuiButton-root { min-height:32px; font-size:11px; margin-top:9px !important; padding:5px 13px; }
+.hero-art { width:70px; flex-shrink:0; display:grid; place-items:center; }
+.hero-orbit { width:53px; height:53px; border:1px solid #ffffff55; border-radius:50%; display:grid; place-items:center; background:#ffffff15; color:#fff; box-shadow:none; }
+.hero-orbit svg { font-size:29px !important; }
+.metrics-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:11px; margin:12px 0; }
+.metric-card { min-width:0; padding:13px 16px; border:1px solid #e6ecf6; border-radius:12px !important; box-shadow:0 2px 7px rgba(26,62,122,.025) !important; transition:transform .22s ease, box-shadow .22s ease, border-color .22s ease; }
+.metric-icon { display:grid; place-items:center; width:30px; height:30px; margin-bottom:7px; border-radius:9px; }
+.metric-icon svg { font-size:20px; }
+.metric-value { font-size:20px; font-weight:780; line-height:1.2; color:#15243b; }
+.metric-label { margin-top:3px; font-size:11.5px; font-weight:700; color:#253650; }
+.metric-detail { margin-top:5px; font-size:10.5px; color:#8492a8; }
+/* Natural page scrolling: no internal scrollbar within Learning Progress. */
+.content-grid { display:grid; grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); gap:14px; align-items:stretch; }
+.content-panel { min-width:0; min-height:330px; padding:20px; overflow:visible; border:1px solid #e5edf8; border-radius:13px !important; box-shadow:none !important; }
+.panel-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.panel-heading h3 { margin:0 0 5px; font-size:15px; font-weight:750; }
+.panel-heading p { margin:0; color:#8b99ab; font-size:11px; }
+.empty-state { display:flex; align-items:center; flex-direction:column; justify-content:center; padding:25px 12px 15px; text-align:center; }
+.empty-icon { display:grid; place-items:center; width:44px; height:44px; background:#eff6ff; color:#2563eb; border-radius:12px; }
+.empty-state h3 { margin:12px 0 7px; font-size:14px; }
+.empty-state p { max-width:350px; margin:0; color:#718096; font-size:12px; line-height:1.6; }
+.quick-action { display:flex; align-items:center; gap:11px; width:100%; padding:11px 13px; border:1px solid #e7edf5; border-radius:11px; background:#fff; text-align:left; cursor:pointer; }
+.quick-action:hover { background:#f8fbff; border-color:#bfdbfe; }
+.quick-icon { display:grid; place-items:center; flex-shrink:0; width:34px; height:34px; border-radius:9px; background:#eff6ff; color:#2563eb; }
+.quick-copy { display:flex; flex:1; flex-direction:column; gap:3px; min-width:0; }
+.quick-copy strong { font-size:12px; }
+.quick-copy span { color:#8b99ab; font-size:10.5px; line-height:1.4; }
+.standalone-panel { max-width:850px; padding:30px; min-height:270px; border:1px solid #e7edf5; border-radius:14px !important; box-shadow:none !important; }
+.loading-screen { display:grid; place-items:center; min-height:100vh; }
+.mobile-floating-menu,.close-menu,.mobile-overlay { display:none; }
+@media(max-width:1150px) { .metrics-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .content-grid { grid-template-columns:1fr; } }
+@media(max-width:760px) {
+  .app-sidebar,.app-sidebar:hover,.app-sidebar:focus-within { position:fixed; z-index:1001; left:0; top:0; width:255px; height:100dvh; flex-basis:255px; padding:21px 14px; transform:translateX(-100%); transition:transform .25s ease; }
+  .app-sidebar.open { transform:translateX(0); }
+  .brand-text,.nav-caption,.nav-item span,.sidebar-user-info,.logout-button span { opacity:1; visibility:visible; max-width:none; }
+  .brand { margin-bottom:25px; }
+  .mobile-overlay { display:block; position:fixed; inset:0; z-index:1000; background:#0a122080; }
+  .close-menu { display:grid; place-items:center; margin-left:auto; padding:5px; border:0; background:transparent; color:#fff; cursor:pointer; }
+  .mobile-floating-menu { position:fixed; display:grid; place-items:center; top:12px; left:12px; z-index:999; width:42px; height:42px; border:1px solid #dbe4f0; border-radius:11px; background:#fff; color:#1d4ed8; box-shadow:0 4px 15px #0f172a14; cursor:pointer; }
+  .page-content { padding:72px 14px 28px; }
+  .welcome-hero { padding:22px 20px; }
+  .hero-art { display:none; }
+  .metric-card { padding:14px; }
+  .content-panel,.standalone-panel { padding:18px; }
+}
+@media(max-width:400px) { .metrics-grid { grid-template-columns:1fr; } }
+@media(prefers-reduced-motion:reduce) { .app-sidebar,.app-sidebar * { transition:none !important; } }
+
+/* ============================================================
+   LEARNING ROADMAP — ELEGANT INTERACTIVE TIMELINE
+   Replace the entire previous Dashboard.css with this file.
+   No changes to React state, APIs, scores or other pages.
+   ============================================================ */
+
+.metric-detail { display: none !important; }
+.metric-card:hover { transform:translateY(-3px); border-color:#c9dafa; box-shadow:0 12px 26px rgba(31,75,148,.075) !important; }
+.metric-icon { transition:transform .23s ease; }
+.metric-card:hover .metric-icon { transform:translateY(-2px) scale(1.06); }
+
+.learning-roadmap-card {
+  position:relative;
+  width:100%; min-width:0;
+  padding:23px 27px 21px;
+  background:linear-gradient(155deg,#ffffff 55%,#fbfdff 100%);
+  border:1px solid #e4eaf4;
+  border-radius:16px;
+  box-shadow:0 6px 23px rgba(16,45,93,.035);
+}
+.roadmap-heading { display:flex; align-items:center; justify-content:space-between; gap:20px; }
+.roadmap-eyebrow { margin:0 0 5px; color:#4576d4; letter-spacing:1.5px; font-size:9px; font-weight:800; }
+.roadmap-heading h2 { margin:0; color:#193358; font-size:20px; line-height:1.25; font-weight:800; letter-spacing:-.55px; }
+.roadmap-subtitle { margin:5px 0 0; color:#8694a8; font-size:11px; }
+
+/* Ring is visual context, deliberately smaller than the content. */
+.roadmap-donut {
+  flex:0 0 68px; width:68px; height:68px; padding:6px;
+  border-radius:50%; background:conic-gradient(#3976ed var(--progress),#e8eef8 0);
+  transition:background .5s ease;
+}
+.roadmap-donut-inner { display:flex; height:100%; flex-direction:column; align-items:center; justify-content:center; border-radius:50%; background:white; }
+.roadmap-donut-inner strong { color:#214fc1; font-size:17px; font-weight:800; line-height:1.1; }
+.roadmap-donut-inner small { color:#8a99af; font-size:9px; }
+
+.roadmap-summary { display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; margin:15px 0 9px; color:#8393aa; font-size:11px; }
+.roadmap-summary strong { color:#234575; font-weight:750; }
+.roadmap-track,.roadmap-mini-track { width:100%; background:#ebf0f8; overflow:hidden; border-radius:99px; }
+.roadmap-track { height:5px; }
+.roadmap-track > div { height:100%; border-radius:inherit; background:linear-gradient(90deg,#2d68e8,#60c2e9); transition:width .65s cubic-bezier(.2,.8,.2,1); }
+
+/* A continuous three-step timeline, not three bulky rectangles. */
+.roadmap-levels {
+  position:relative; display:grid; grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:0; margin:19px 0 16px; padding:8px 0 5px;
+}
+.roadmap-levels::before {
+  content:""; position:absolute; height:2px; top:29px; left:15%; right:15%;
+  background:linear-gradient(90deg,#c5d8ff,#dbe5f3 55%,#e4eaf4); pointer-events:none;
+}
+.roadmap-level {
+  position:relative; min-width:0; display:flex; align-items:flex-start; gap:11px;
+  padding:13px 15px 14px; border:1px solid transparent; border-radius:13px;
+  background:transparent;
+  transition:background .24s ease, box-shadow .24s ease, transform .24s ease, border-color .24s ease;
+}
+.roadmap-level:not(:last-child)::after { display:none; }
+.roadmap-level:hover {
+  background:#f7faff; border-color:#e4edfc;
+  transform:translateY(-3px);
+  box-shadow:0 9px 24px rgba(35,83,151,.055);
+}
+.roadmap-level.is-active { background:linear-gradient(145deg,#f5f9ff,#ffffff); border-color:#e6efff; }
+.roadmap-level.is-active:hover { border-color:#bfd5ff; }
+.roadmap-level.is-done { background:#f7fdfb; }
+.roadmap-level.is-locked { opacity:.79; }
+.roadmap-level.is-locked:hover { opacity:1; }
+.roadmap-step {
+  position:relative; z-index:1; flex:0 0 36px; width:36px; height:36px;
+  display:grid; place-items:center; border-radius:50%;
+  background:#eaf1ff; border:3px solid white; color:#3569d5;
+  box-shadow:0 0 0 1px #d6e3fa;
+  font-size:11px; font-weight:800;
+  transition:transform .24s ease, background .24s ease, box-shadow .24s ease;
+}
+.roadmap-level.is-active .roadmap-step { color:#fff; background:#2864e9; box-shadow:0 0 0 4px #eaf1ff; }
+.roadmap-level.is-done .roadmap-step { color:#0a8b67; background:#d6f8eb; box-shadow:0 0 0 2px #d5f5e9; }
+.roadmap-level:hover .roadmap-step { transform:scale(1.09); }
+.roadmap-level-body { min-width:0; flex:1; padding-top:3px; }
+.roadmap-level-top { display:flex; flex-direction:column; align-items:flex-start; gap:5px; }
+.roadmap-level h3 { margin:0; color:#223e61; font-size:13px; line-height:1.25; font-weight:750; }
+.roadmap-status { color:#899ab1; font-size:10px; font-weight:600; }
+.roadmap-level.is-active .roadmap-status { color:#2865e1; }
+.roadmap-level.is-done .roadmap-status { color:#08916c; }
+.roadmap-level-count { margin:14px 0 9px; color:#8b9ab0; font-size:10.5px; }
+.roadmap-level-count strong { color:#284f9e; font-size:18px; font-weight:750; }
+.roadmap-mini-track { height:4px; }
+.roadmap-mini-track > div { height:100%; border-radius:inherit; transition:width .65s cubic-bezier(.2,.8,.2,1); }
+.roadmap-footer { display:flex; justify-content:flex-start; flex-wrap:wrap; align-items:center; gap:8px; border-top:1px solid #f0f3f9; padding-top:14px; }
+.roadmap-footer .MuiButton-root { text-transform:none; font-size:11px; font-weight:700; border-radius:9px; padding:6px 12px; box-shadow:none; }
+.roadmap-footer .MuiButton-contained { background:#2764e8; }
+.roadmap-footer .MuiButton-contained:hover { background:#1d54cd; box-shadow:0 4px 13px #2563eb26; }
+.roadmap-loading { color:#8090a7; font-size:12px; }
+
+@media(max-width:1080px) {
+  .roadmap-levels { grid-template-columns:1fr; gap:7px; margin-top:14px; padding:0 0 0 4px; }
+  .roadmap-levels::before { top:24px; bottom:24px; left:36px; right:auto; width:2px; height:auto; background:linear-gradient(#c5d8ff,#e4eaf4); }
+  .roadmap-level { padding:11px 10px; }
+  .roadmap-level-top { flex-direction:row; align-items:center; flex-wrap:wrap; gap:8px; }
+  .roadmap-level-count { margin:8px 0; }
+}
+@media(max-width:760px) {
+  .learning-roadmap-card { padding:17px 15px; }
+  .roadmap-heading h2 { font-size:18px; }
+  .roadmap-donut { flex-basis:60px; width:60px; height:60px; padding:5px; }
+  .roadmap-donut-inner strong { font-size:15px; }
+  .roadmap-summary { font-size:10px; }
+  .metric-card { padding:12px 13px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .metric-card,.metric-icon,.roadmap-level,.roadmap-step,.roadmap-track>div,.roadmap-mini-track>div { transition:none !important; }
+}
+
+/* =====================================
+   ROADMAP — CLEAN SPACING FIX
+   ===================================== */
+
+/* Remove the line crossing the levels */
+.roadmap-levels::before,
+.roadmap-levels::after,
+.roadmap-level::before,
+.roadmap-level::after {
+  display: none !important;
+  content: none !important;
+}
+
+/* Compact overall roadmap */
+.learning-roadmap-card {
+  padding: 20px 24px !important;
+}
+
+/* Reduce large empty spaces */
+.roadmap-levels {
+  margin: 17px 0 12px !important;
+  gap: 14px !important;
+  align-items: stretch;
+}
+
+/* Three clean, balanced level items */
+.roadmap-level {
+  min-height: 0 !important;
+  padding: 14px 16px !important;
+  border: 1px solid #e4ebf6 !important;
+  border-radius: 12px !important;
+  background: #fafcff !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+/* Soft highlight for current level */
+.roadmap-level.is-active {
+  background: #f3f7ff !important;
+  border-color: #c9dcff !important;
+}
+
+/* Align titles, status and numbers */
+.roadmap-level-body {
+  width: 100%;
+}
+
+.roadmap-level-top {
+  gap: 8px;
+}
+
+.roadmap-level h3 {
+  font-size: 13px !important;
+}
+
+.roadmap-level-count {
+  margin: 12px 0 8px !important;
+  font-size: 11px;
+}
+
+.roadmap-level-count strong {
+  font-size: 18px !important;
+}
+
+/* Thin progress indicator */
+.roadmap-mini-track {
+  height: 4px !important;
+}
+
+/* Compact footer */
+.roadmap-footer {
+  margin-top: 12px !important;
+  padding-top: 12px !important;
+  gap: 12px;
+}
+
+/* Smaller action buttons */
+.roadmap-footer .MuiButton-root {
+  min-height: 32px;
+  padding: 5px 12px;
+  font-size: 11px;
+}
+
+/* Tighten the section above levels */
+.roadmap-heading {
+  margin-bottom: 0;
+}
+
+.roadmap-summary {
+  margin: 6px 0 8px !important;
+}
+
+.roadmap-track {
+  height: 5px !important;
+}
+
+/* Keep movement subtle */
+.roadmap-level:hover {
+  transform: translateY(-2px) !important;
+  box-shadow: 0 5px 16px rgba(21, 60, 132, 0.06) !important;
+}
+
+@media (max-width: 760px) {
+  .learning-roadmap-card {
+    padding: 16px !important;
+  }
+
+  .roadmap-levels {
+    margin: 14px 0 !important;
+  }
+}
+/* ==========================================
+   DASHBOARD — FIX EMPTY BOTTOM SPACE
+   ========================================== */
+
+@media (min-width: 761px) {
+
+  .app-shell.sidebar-auto {
+    min-height: 100dvh;
+  }
+
+  .app-shell.sidebar-auto .app-main {
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .app-shell.sidebar-auto .page-content {
+    width: 100%;
+    min-height: 100dvh;
+    box-sizing: border-box;
+
+    display: flex !important;
+    flex-direction: column !important;
+
+    padding-bottom: 18px;
+  }
+
+  /* Banner and statistics keep their compact size */
+  .page-content > .welcome-hero,
+  .page-content > .metrics-grid {
+    flex-shrink: 0;
+  }
+
+  /* Roadmap fills the remaining height */
+  .page-content > .learning-roadmap-card {
+    flex: 1 1 auto !important;
+    min-height: 0;
+
+    display: flex !important;
+    flex-direction: column !important;
+  }
+
+  /* Balance the roadmap content vertically */
+  .learning-roadmap-card .roadmap-levels {
+    flex: 1 1 auto;
+    align-items: center;
+    margin-top: 16px !important;
+    margin-bottom: 12px !important;
+  }
+
+  .learning-roadmap-card .roadmap-level {
+    width: 100%;
+  }
+
+  /* Keep buttons neatly at the bottom */
+  .learning-roadmap-card .roadmap-footer {
+    margin-top: auto !important;
+    flex-shrink: 0;
+  }
+}
+
+/* ======================================
+   PREMIUM ROADMAP ACTION BUTTONS
+   ====================================== */
+
+.roadmap-footer {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid #edf1f7;
+}
+
+/* Shared button design */
+.roadmap-footer .MuiButton-root {
+  min-height: 38px;
+  padding: 8px 17px;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+  box-shadow: none;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
+/* Continue Learning */
+.roadmap-footer .MuiButton-contained {
+  background: linear-gradient(110deg, #3478f6, #2254c8);
+  color: #ffffff;
+  border: 1px solid transparent;
+}
+
+.roadmap-footer .MuiButton-contained:hover {
+  background: linear-gradient(110deg, #2563eb, #1e40af);
+  box-shadow: 0 5px 14px rgba(37, 99, 235, 0.18);
+  transform: translateY(-2px);
+}
+
+.roadmap-footer .MuiButton-contained .MuiButton-endIcon {
+  margin-left: 9px;
+  transition: transform 0.2s ease;
+}
+
+.roadmap-footer .MuiButton-contained:hover .MuiButton-endIcon {
+  transform: translateX(3px);
+}
+
+/* View Detailed Results */
+.roadmap-footer .MuiButton-text {
+  background: #f8faff;
+  color: #315ab5;
+  border: 1px solid #e2eaf8;
+  padding-inline: 16px;
+}
+
+.roadmap-footer .MuiButton-text:hover {
+  background: #edf4ff;
+  border-color: #bbd1f7;
+  color: #1d4ed8;
+  transform: translateY(-2px);
+}
+
+/* Accessibility */
+.roadmap-footer .MuiButton-root:focus-visible {
+  outline: 2px solid #93c5fd;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .roadmap-footer .MuiButton-root,
+  .roadmap-footer .MuiButton-endIcon {
+    transition: none;
+  }
+
+  .roadmap-footer .MuiButton-root:hover {
+    transform: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .roadmap-footer {
+    gap: 8px;
+  }
+
+  .roadmap-footer .MuiButton-root {
+    font-size: 11px;
+    padding: 8px 12px;
+  }
+}
