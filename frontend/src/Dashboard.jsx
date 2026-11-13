@@ -9,7 +9,6 @@ import {
   Divider,
   Paper,
   ThemeProvider,
-  Typography,
   createTheme
 } from "@mui/material";
 
@@ -17,7 +16,6 @@ import {
   ShieldOutlined,
   DashboardOutlined,
   SchoolOutlined,
-  QuizOutlined,
   BarChartOutlined,
   PersonOutlined,
   LogoutOutlined,
@@ -66,11 +64,6 @@ const navigation = [
     id: "trainings",
     label: "My Trainings",
     icon: SchoolOutlined
-  },
-  {
-    id: "quiz",
-    label: "Security Quiz",
-    icon: QuizOutlined
   },
   {
     id: "results",
@@ -218,23 +211,27 @@ export default function Dashboard({ user, onLogout }) {
     completedByCourse
   ).filter((indices) => indices.size === 3).length;
 
+  // Each training module currently contains 3 lessons.
+  // Derive the module total from live learning progress, not a fixed 18.
+  const totalCourses = Math.ceil(totalLessons / 3);
+
   const bestScore = attempts.length
     ? Math.max(...attempts.map((a) => Number(a.score) || 0))
     : null;
 
   const quizAverage = attempts.length
     ? Math.round(
-        attempts.reduce(
-          (sum, a) => sum + (Number(a.score) || 0),
-          0
-        ) / attempts.length
-      )
+      attempts.reduce(
+        (sum, a) => sum + (Number(a.score) || 0),
+        0
+      ) / attempts.length
+    )
     : null;
 
   const metrics = [
     {
       title: "Completed Courses",
-      value: learning ? `${completedCourses} / 18` : "—",
+      value: learning ? `${completedCourses} / ${totalCourses}` : "—",
       detail: learning
         ? `${completedLessons} lessons verified`
         : "Loading training data",
@@ -291,15 +288,14 @@ export default function Dashboard({ user, onLogout }) {
 
         {/* SIDEBAR */}
         <aside
-          className={`app-sidebar ${
-            mobileOpen ? "open" : ""
-          }`}
+          className={`app-sidebar ${mobileOpen ? "open" : ""
+            }`}
           aria-label="Main sidebar"
         >
           <div className="brand">
             <span className="brand-monogram" aria-hidden="true">SA</span>
             <div className="brand-text">
-                <span>Security Awareness</span>
+              <span>Security Awareness</span>
             </div>
             <button
               type="button"
@@ -324,11 +320,10 @@ export default function Dashboard({ user, onLogout }) {
                 <button
                   type="button"
                   key={item.id}
-                  className={`nav-item ${
-                    activePage === item.id
-                      ? "selected"
-                      : ""
-                  }`}
+                  className={`nav-item ${activePage === item.id
+                    ? "selected"
+                    : ""
+                    }`}
                   title={item.label}
                   aria-label={item.label}
                   aria-current={
@@ -587,40 +582,6 @@ export default function Dashboard({ user, onLogout }) {
                 onGoToTrainings={() => navigate("trainings")}
                 onGoToResults={() => navigate("results")}
               />
-            )}
-
-            {/* SECURITY QUIZ PLACEHOLDER */}
-            {activePage === "quiz" && (
-              <Paper className="standalone-panel">
-                <div className="empty-icon">
-                  <QuizOutlined />
-                </div>
-
-                <Typography
-                  variant="h5"
-                  fontWeight={700}
-                  mt={3}
-                >
-                  Security Quiz
-                </Typography>
-
-                <Typography
-                  color="text.secondary"
-                  mt={1}
-                >
-                  Level assessments are available
-                  inside My Trainings after completing
-                  the required lessons.
-                </Typography>
-
-                <Button
-                  variant="outlined"
-                  onClick={() => navigate("trainings")}
-                  sx={{ mt: 3 }}
-                >
-                  View Trainings
-                </Button>
-              </Paper>
             )}
 
           </div>

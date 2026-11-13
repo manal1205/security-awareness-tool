@@ -2,6 +2,7 @@
 import { useState } from "react";
 
 import "./admin-tailwind.css";
+
 import Sidebar from "./components/Sidebar";
 import Dashboard from "./pages/Dashboard";
 import UserManagement from "./pages/UserManagement";
@@ -10,13 +11,14 @@ import ExamsManagement from "./pages/ExamsManagement";
 import ReportsAnalytics from "./pages/ReportsAnalytics";
 import CertificatesManagement from "./pages/CertificatesManagement";
 
-export default function AdminApp({ user, onLogout }) {
+export default function AdminApp({ user, token, onLogout }) {
   const [activePage, setActivePage] = useState("Dashboard");
 
+  // Afficher la page sélectionnée
   const renderPage = () => {
     switch (activePage) {
       case "Dashboard":
-        return <Dashboard />;
+        return <Dashboard token={token} />;
 
       case "User Management":
         return <UserManagement />;
@@ -34,41 +36,39 @@ export default function AdminApp({ user, onLogout }) {
         return <CertificatesManagement />;
 
       default:
-        return <Dashboard />;
+        return <Dashboard token={token} />;
     }
   };
 
   return (
-    <div className="flex min-h-screen bg-slate-100 print:bg-white">
-      <div className="print:hidden">
+    <div className="flex h-screen overflow-hidden bg-slate-100 print:bg-white">
+
+      {/* SIDEBAR */}
+      <div className="h-full shrink-0 print:hidden">
         <Sidebar
           activePage={activePage}
           onNavigate={setActivePage}
+          user={user}
+          onLogout={onLogout}
         />
       </div>
 
-      <main className="flex-1 min-w-0 p-4 lg:p-5 print:p-0">
-        <div className="flex items-center justify-between gap-3 mb-5 print:hidden">
-          <div>
-            <p className="text-sm text-slate-500">
-              Administration
-            </p>
-            <h2 className="text-lg font-bold text-slate-900">
-              Welcome, {user?.full_name || "Administrator"}
-            </h2>
-          </div>
-
-          <button
-            type="button"
-            onClick={onLogout}
-            className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800"
-          >
-            Logout
-          </button>
-        </div>
-
+      {/* CONTENU PRINCIPAL */}
+      <main
+        className="
+          flex-1
+          min-w-0
+          h-full
+          overflow-y-auto
+          p-3
+          lg:p-4
+          print:overflow-visible
+          print:p-0
+        "
+      >
         {renderPage()}
       </main>
+
     </div>
   );
 }

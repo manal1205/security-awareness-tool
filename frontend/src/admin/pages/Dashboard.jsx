@@ -1,4 +1,12 @@
 
+import { useEffect, useState } from "react";
+import {
+    Users,
+    BookOpen,
+    ClipboardCheck,
+    Award,
+} from "lucide-react";
+
 import {
     ResponsiveContainer,
     LineChart,
@@ -13,367 +21,596 @@ import {
     Legend,
 } from "recharts";
 
-import {
-    Users,
-    BookOpen,
-    ClipboardCheck,
-    Award,
-} from "lucide-react";
+const API_URL = "http://127.0.0.1:8000";
 
-// DONNÉES DE DÉMONSTRATION
-// Elles seront reliées au backend plus tard.
+const LEVEL_COLORS = {
+    Advanced: "#22c55e",
+    Beginner: "#3b82f6",
+    Intermediate: "#f59e0b",
+};
 
-const stats = [
-    {
-        title: "Total Users",
-        value: "250",
-        icon: Users,
-        color: "text-blue-600",
-    },
-    {
-        title: "Completed Trainings",
-        value: "180",
-        icon: BookOpen,
-        color: "text-green-600",
-    },
-    {
-        title: "Exam Success Rate",
-        value: "75%",
-        icon: ClipboardCheck,
-        color: "text-purple-600",
-    },
-    {
-        title: "Certificates Issued",
-        value: "95",
-        icon: Award,
-        color: "text-orange-600",
-    },
-];
+const getToken = () =>
+    localStorage.getItem("access_token") ||
+    localStorage.getItem("token") ||
+    localStorage.getItem("adminToken") ||
+    sessionStorage.getItem("access_token") ||
+    sessionStorage.getItem("token");
 
-// ÉVOLUTION DU TAUX DE FORMATIONS TERMINÉES
-const trainingData = [
-    { month: "Apr", rate: 30 },
-    { month: "May", rate: 40 },
-    { month: "Jun", rate: 48 },
-    { month: "Jul", rate: 55 },
-    { month: "Aug", rate: 65 },
-    { month: "Sep", rate: 72 },
-];
+function formatDate(value) {
+    if (!value) return "";
 
-// RÉPARTITION DES UTILISATEURS PAR NIVEAU
-const levelData = [
-    { name: "Beginner", value: 120, color: "#3b82f6" },
-    { name: "Intermediate", value: 85, color: "#f59e0b" },
-    { name: "Advanced", value: 45, color: "#22c55e" },
-];
+    const date = new Date(value);
 
-// UTILISATEURS RÉCENTS
-const recentUsers = [
-    {
-        name: "User 001",
-        email: "user001@example.com",
-        status: "Active",
-    },
-    {
-        name: "User 002",
-        email: "user002@example.com",
-        status: "Active",
-    },
-];
+    if (Number.isNaN(date.getTime())) {
+        return String(value);
+    }
 
-// ACTIVITÉS RÉCENTES
-const recentActivities = [
-    {
-        activity: "User completed Beginner training",
-        time: "10 min ago",
-    },
-    {
-        activity: "User passed Intermediate exam",
-        time: "30 min ago",
-    },
-];
+    return date.toLocaleString("fr-FR");
+}
 
-// PROGRESSION DES FORMATIONS
-const trainingProgress = [
-    {
-        name: "Completed",
-        value: 65,
-        color: "bg-green-500",
-    },
-    {
-        name: "In Progress",
-        value: 25,
-        color: "bg-blue-500",
-    },
-    {
-        name: "Not Started",
-        value: 10,
-        color: "bg-orange-500",
-    },
-];
+function StatCard({ title, value, icon: Icon, color }) {
+    return (
+        <div className="bg-white border border-slate-200 rounded-xl shadow-sm px-4 py-3 flex flex-col justify-between min-h-0">
+            <div className="flex justify-between items-start gap-2">
+                <span className="text-sm text-slate-500">
+                    {title}
+                </span>
+
+                <Icon
+                    size={25}
+                    strokeWidth={2}
+                    style={{ color }}
+                />
+            </div>
+
+            <div className="text-2xl font-bold text-slate-950">
+                {value}
+            </div>
+        </div>
+    );
+}
 
 export default function Dashboard() {
-    return (
-        <div className="w-full min-w-0 flex flex-col gap-3">
+    const [data, setData] = useState(null);
+    const [error, setError] = useState("");
+    const [loading, setLoading] = useState(true);
 
-            {/* TITRE */}
-            <h1 className="text-2xl font-bold text-slate-900">
-                Dashboard
-            </h1>
+    useEffect(() => {
+        let mounted = true;
 
-            {/* STATISTIQUES */}
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">
-                {stats.map((stat) => {
-                    const Icon = stat.icon;
+        async function loadDashboard() {
+            try {
+                const token = getToken();
 
-                    return (
-                        <div
-                            key={stat.title}
-                            className="bg-white rounded-xl border border-slate-200 shadow-sm p-3"
-                        >
-                            <div className="flex items-center justify-between gap-2">
-                                <p className="text-sm text-slate-500">
-                                    {stat.title}
-                                </p>
+                const headers = {
+                    ...(token
+                        ? { Authorization: `Bearer ${token}` }
+                        : {}),
+                };
 
-                                <Icon
-                                    size={23}
-                                    className={`shrink-0 ${stat.color}`}
-                                />
-                            </div>
+                const endpoints = [
+                    "/admin/dashboard/total-users",
+                    "/admin/dashboard/completed-trainings",
+                    "/admin/exams/results",
+                    "/admin/certificates",
+                    "/admin/dashboard/users-by-level",
+                    "/admin/dashboard/training-trend",
+                    "/admin/users",
+                ];
 
-                            <h2 className="text-2xl font-bold text-slate-900 mt-2">
-                                {stat.value}
-                            </h2>
-                        </div>
-                    );
-                })}
+                const responses = await Promise.all(
+                    endpoints.map((endpoint) =>
+                        fetch(`${API_URL}${endpoint}`, { headers })
+                    )
+                );
+
+                for (const response of responses) {
+                    if (!response.ok) {
+                        throw new Error(
+                            `Erreur API : ${response.status}`
+                        );
+                    }
+                }
+
+                const [
+                    totalUsers,
+                    completedTrainings,
+                    exams,
+                    certificates,
+                    levels,
+                    trend,
+                    users,
+                ] = await Promise.all(
+                    responses.map((response) => response.json())
+                );
+
+                if (!mounted) return;
+
+                setData({
+                    totalUsers,
+                    completedTrainings,
+                    exams,
+                    certificates,
+                    levels,
+                    trend,
+                    users,
+                });
+
+                setError("");
+            } catch (err) {
+                if (mounted) {
+                    setError(err.message);
+                }
+            } finally {
+                if (mounted) {
+                    setLoading(false);
+                }
+            }
+        }
+
+        loadDashboard();
+
+        return () => {
+            mounted = false;
+        };
+    }, []);
+
+    if (loading) {
+        return (
+            <div className="p-5 text-slate-600">
+                Loading dashboard...
             </div>
+        );
+    }
 
-            {/* GRAPHIQUES */}
-            <div className="grid grid-cols-1 xl:grid-cols-2 gap-3 min-w-0">
+    if (error) {
+        return (
+            <div className="p-5 text-red-600">
+                {error}
+            </div>
+        );
+    }
 
-                {/* ÉVOLUTION DES FORMATIONS */}
-                <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-3 min-w-0">
-                    <h2 className="text-base font-bold text-slate-900 mb-2">
-                        Training Completion Trend
-                    </h2>
+    const users = Array.isArray(data?.users)
+        ? data.users
+        : [];
 
-                    <div className="h-[150px] w-full">
-                        <ResponsiveContainer width="100%" height="100%">
-                            <LineChart
-                                data={trainingData}
-                                margin={{
-                                    top: 8,
-                                    right: 12,
-                                    left: 0,
-                                    bottom: 0,
-                                }}
-                            >
-                                <CartesianGrid
-                                    strokeDasharray="3 3"
-                                    stroke="#e2e8f0"
-                                />
+    const exams = Array.isArray(data?.exams)
+        ? data.exams
+        : Array.isArray(data?.exams?.results)
+            ? data.exams.results
+            : [];
 
-                                <XAxis
-                                    dataKey="month"
-                                    tick={{ fontSize: 11 }}
-                                />
+    const certificates = Array.isArray(data?.certificates)
+        ? data.certificates
+        : Array.isArray(data?.certificates?.certificates)
+            ? data.certificates.certificates
+            : [];
 
-                                <YAxis
-                                    domain={[0, 100]}
-                                    tickFormatter={(value) => `${value}%`}
-                                    tick={{ fontSize: 11 }}
-                                    width={45}
-                                />
+    const totalUsers =
+        data?.totalUsers?.totalUsers ?? users.length;
 
-                                <Tooltip
-                                    formatter={(value) => [
-                                        `${value}%`,
-                                        "Completion Rate",
-                                    ]}
-                                />
+    const completedTrainings =
+        data?.completedTrainings?.completedTrainings ?? 0;
 
-                                <Line
-                                    type="monotone"
-                                    dataKey="rate"
-                                    stroke="#2563eb"
-                                    strokeWidth={3}
-                                    name="Completion Rate"
-                                    dot={{ r: 3 }}
-                                    activeDot={{ r: 5 }}
-                                />
-                            </LineChart>
-                        </ResponsiveContainer>
-                    </div>
+    const passedExams = exams.filter(
+        (exam) => exam.passed === true
+    ).length;
+
+    const examSuccessRate = exams.length
+        ? Math.round((passedExams / exams.length) * 100)
+        : 0;
+
+    const certificatesIssued = certificates.length;
+
+    const levelData = [
+        {
+            name: "Advanced",
+            value: Number(data?.levels?.advanced ?? 0),
+            color: LEVEL_COLORS.Advanced,
+        },
+        {
+            name: "Beginner",
+            value: Number(data?.levels?.beginner ?? 0),
+            color: LEVEL_COLORS.Beginner,
+        },
+        {
+            name: "Intermediate",
+            value: Number(data?.levels?.intermediate ?? 0),
+            color: LEVEL_COLORS.Intermediate,
+        },
+    ];
+
+    const trendData = (
+        Array.isArray(data?.trend?.trend)
+            ? data.trend.trend
+            : []
+    ).map((item) => {
+        const monthValue = String(item.month ?? "");
+
+        let monthLabel = monthValue;
+
+        if (/^\d{4}-\d{2}$/.test(monthValue)) {
+            const [year, month] = monthValue.split("-");
+
+            monthLabel = new Date(
+                Number(year),
+                Number(month) - 1,
+                1
+            ).toLocaleDateString("en-US", {
+                month: "short",
+            });
+        }
+
+        return {
+            month: monthLabel,
+            completedTrainings:
+                Number(item.completedTrainings) || 0,
+        };
+    });
+
+    const totalCompletedLessons = users.reduce(
+        (sum, user) =>
+            sum + (Number(user.completedLessons) || 0),
+        0
+    );
+
+    const totalAvailableLessons = users.reduce(
+        (sum, user) =>
+            sum + (Number(user.totalLessons) || 0),
+        0
+    );
+
+    const completedPercent = totalAvailableLessons
+        ? Math.min(
+            100,
+            Math.round(
+                (totalCompletedLessons /
+                    totalAvailableLessons) *
+                100
+            )
+        )
+        : 0;
+
+    const lessonProgress = [
+        {
+            name: "Completed lessons",
+            value: completedPercent,
+            color: "bg-green-500",
+        },
+        {
+            name: "Remaining lessons",
+            value: 100 - completedPercent,
+            color: "bg-blue-500",
+        },
+    ];
+
+    const recentUsers = [...users]
+        .sort((a, b) => Number(b.id) - Number(a.id))
+        .slice(0, 3);
+
+    // Resolve user information from either the record or the /admin/users response.
+    const getActivityUserName = (record) => {
+        const relatedUser = users.find(
+            (user) => String(user.id) === String(record.user_id ?? record.userId)
+        );
+        return (
+            record.user_name ||
+            record.userName ||
+            record.full_name ||
+            record.fullName ||
+            record.user?.full_name ||
+            record.user?.name ||
+            relatedUser?.name ||
+            relatedUser?.full_name ||
+            "User"
+        );
+    };
+
+    const activities = [
+        ...exams.map((exam, index) => ({
+            id: `exam-${exam.id ?? index}`,
+            text: `${getActivityUserName(exam)} ${exam.passed ? "passed" : "completed"} ${exam.level || ""} exam`,
+            date: exam.submitted_at || exam.submittedAt || exam.created_at || exam.createdAt,
+        })),
+        ...certificates.map((certificate, index) => ({
+            id: `certificate-${certificate.id ?? index}`,
+            text: `${getActivityUserName(certificate)} earned ${certificate.level || ""} certificate`,
+            date: certificate.issued_at || certificate.issuedAt || certificate.created_at || certificate.createdAt,
+        })),
+    ]
+        .sort((a, b) => new Date(b.date || 0).getTime() - new Date(a.date || 0).getTime())
+        .slice(0, 3);
+
+    return (
+        <div className="w-full h-full min-h-0 bg-slate-100 px-4 py-3 overflow-hidden">
+            <div className="h-full min-h-0 flex flex-col gap-3">
+
+                {/* DASHBOARD TITLE - AGRANDI */}
+                <h1 className="text-3xl font-bold text-slate-950 shrink-0">
+                    Dashboard
+                </h1>
+
+                {/* STATISTICS */}
+                <div className="grid grid-cols-4 gap-3 shrink-0">
+                    <StatCard
+                        title="Total Users"
+                        value={totalUsers}
+                        icon={Users}
+                        color="#2563eb"
+                    />
+
+                    <StatCard
+                        title="Completed Trainings"
+                        value={completedTrainings}
+                        icon={BookOpen}
+                        color="#16a34a"
+                    />
+
+                    <StatCard
+                        title="Exam Success Rate"
+                        value={`${examSuccessRate}%`}
+                        icon={ClipboardCheck}
+                        color="#9333ea"
+                    />
+
+                    <StatCard
+                        title="Certificates Issued"
+                        value={certificatesIssued}
+                        icon={Award}
+                        color="#ea580c"
+                    />
                 </div>
 
-                {/* RÉPARTITION PAR NIVEAU */}
-                <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-3 min-w-0">
-                    <h2 className="text-base font-bold text-slate-900 mb-2">
-                        Users by Learning Level
-                    </h2>
+                {/* CHARTS */}
+                <div className="grid grid-cols-2 gap-3 flex-[1.15] min-h-0">
 
-                    <div className="h-[150px] w-full">
-                        <ResponsiveContainer width="100%" height="100%">
-                            <PieChart>
-                                <Pie
-                                    data={levelData}
-                                    cx="50%"
-                                    cy="45%"
-                                    innerRadius={30}
-                                    outerRadius={48}
-                                    dataKey="value"
-                                    nameKey="name"
-                                    paddingAngle={2}
-                                    labelLine={false}
-                                    label={({
-                                        cx,
-                                        cy,
-                                        midAngle,
-                                        innerRadius,
-                                        outerRadius,
-                                        value,
-                                    }) => {
-                                        const RADIAN = Math.PI / 180;
-                                        const radius =
-                                            innerRadius +
-                                            (outerRadius - innerRadius) * 0.5;
+                    {/* TRAINING TREND */}
+                    <div className="bg-white border border-slate-200 rounded-xl shadow-sm p-3 min-h-0 flex flex-col">
+                        <h2 className="text-base font-bold text-slate-950 mb-2 shrink-0">
+                            Training Completion Trend
+                        </h2>
 
-                                        const x =
-                                            cx +
-                                            radius * Math.cos(-midAngle * RADIAN);
-
-                                        const y =
-                                            cy +
-                                            radius * Math.sin(-midAngle * RADIAN);
-
-                                        return (
-                                            <text
-                                                x={x}
-                                                y={y}
-                                                fill="#ffffff"
-                                                textAnchor="middle"
-                                                dominantBaseline="central"
-                                                fontSize={11}
-                                                fontWeight="bold"
-                                            >
-                                                {value}
-                                            </text>
-                                        );
+                        <div className="flex-1 min-h-0 w-full">
+                            <ResponsiveContainer width="100%" height="100%">
+                                <LineChart
+                                    data={trendData}
+                                    margin={{
+                                        top: 8,
+                                        right: 12,
+                                        left: -18,
+                                        bottom: 0,
                                     }}
                                 >
-                                    {levelData.map((entry) => (
-                                        <Cell
-                                            key={entry.name}
-                                            fill={entry.color}
-                                        />
-                                    ))}
-                                </Pie>
+                                    <CartesianGrid
+                                        strokeDasharray="3 3"
+                                        stroke="#dbeafe"
+                                    />
 
-                                <Tooltip />
+                                    <XAxis
+                                        dataKey="month"
+                                        tick={{
+                                            fontSize: 11,
+                                            fill: "#64748b",
+                                        }}
+                                        tickLine={false}
+                                        axisLine={false}
+                                    />
 
-                                <Legend
-                                    verticalAlign="bottom"
-                                    height={24}
-                                    wrapperStyle={{ fontSize: 11 }}
-                                />
-                            </PieChart>
-                        </ResponsiveContainer>
+                                    <YAxis
+                                        allowDecimals={false}
+                                        tick={{
+                                            fontSize: 11,
+                                            fill: "#64748b",
+                                        }}
+                                        tickLine={false}
+                                        axisLine={false}
+                                    />
+
+                                    <Tooltip />
+
+                                    <Line
+                                        type="monotone"
+                                        dataKey="completedTrainings"
+                                        stroke="#2563eb"
+                                        strokeWidth={2.5}
+                                        dot={{
+                                            r: 4,
+                                            fill: "#ffffff",
+                                            stroke: "#2563eb",
+                                            strokeWidth: 2.5,
+                                        }}
+                                        activeDot={{ r: 5 }}
+                                    />
+                                </LineChart>
+                            </ResponsiveContainer>
+                        </div>
                     </div>
-                </div>
-            </div>
 
-            {/* TROISIÈME LIGNE */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    {/* USERS BY LEARNING LEVEL */}
+                    <div className="bg-white border border-slate-200 rounded-xl shadow-sm p-3 min-h-0 flex flex-col">
+                        <h2 className="text-base font-bold text-slate-950 mb-1 shrink-0">
+                            Users by Learning Level
+                        </h2>
 
-                {/* UTILISATEURS RÉCENTS */}
-                <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-3 min-w-0">
-                    <h2 className="text-base font-bold text-slate-900 mb-2">
-                        Recent Users
-                    </h2>
+                        <div className="flex-1 min-h-0">
+                            <ResponsiveContainer width="100%" height="100%">
+                                <PieChart>
+                                    <Pie
+                                        data={levelData}
+                                        cx="50%"
+                                        cy="46%"
+                                        innerRadius={38}
+                                        outerRadius={56}
+                                        dataKey="value"
+                                        nameKey="name"
+                                        labelLine={false}
+                                        label={({
+                                            cx,
+                                            cy,
+                                            midAngle,
+                                            innerRadius,
+                                            outerRadius,
+                                            value,
+                                        }) => {
+                                            if (!value) return null;
 
-                    <div className="space-y-2">
-                        {recentUsers.map((user) => (
-                            <div
-                                key={user.email}
-                                className="flex justify-between items-center gap-2 border-b border-slate-100 pb-2 last:border-b-0"
-                            >
-                                <div className="min-w-0">
-                                    <p className="text-sm font-medium text-slate-800">
-                                        {user.name}
-                                    </p>
+                                            const RADIAN = Math.PI / 180;
 
-                                    <p className="text-xs text-slate-500 truncate">
-                                        {user.email}
-                                    </p>
-                                </div>
+                                            const radius =
+                                                (innerRadius + outerRadius) / 2;
 
-                                <span className="text-xs font-medium text-green-600">
-                                    {user.status}
-                                </span>
-                            </div>
-                        ))}
-                    </div>
-                </div>
+                                            const x =
+                                                cx +
+                                                radius *
+                                                Math.cos(-midAngle * RADIAN);
 
-                {/* ACTIVITÉS RÉCENTES */}
-                <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-3 min-w-0">
-                    <h2 className="text-base font-bold text-slate-900 mb-2">
-                        Recent Activities
-                    </h2>
+                                            const y =
+                                                cy +
+                                                radius *
+                                                Math.sin(-midAngle * RADIAN);
 
-                    <div className="space-y-2">
-                        {recentActivities.map((item, index) => (
-                            <div
-                                key={index}
-                                className="border-b border-slate-100 pb-2 last:border-b-0"
-                            >
-                                <p className="text-sm text-slate-800">
-                                    {item.activity}
-                                </p>
+                                            return (
+                                                <text
+                                                    x={x}
+                                                    y={y}
+                                                    fill="#ffffff"
+                                                    textAnchor="middle"
+                                                    dominantBaseline="central"
+                                                    fontSize={12}
+                                                    fontWeight="bold"
+                                                >
+                                                    {value}
+                                                </text>
+                                            );
+                                        }}
+                                    >
+                                        {levelData.map((entry) => (
+                                            <Cell
+                                                key={entry.name}
+                                                fill={entry.color}
+                                            />
+                                        ))}
+                                    </Pie>
 
-                                <p className="text-xs text-slate-400 mt-1">
-                                    {item.time}
-                                </p>
-                            </div>
-                        ))}
-                    </div>
-                </div>
+                                    <Tooltip />
 
-                {/* PROGRESSION DES FORMATIONS */}
-                <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-3 min-w-0">
-                    <h2 className="text-base font-bold text-slate-900 mb-2">
-                        Training Progress
-                    </h2>
-
-                    <div className="space-y-2">
-                        {trainingProgress.map((training) => (
-                            <div key={training.name}>
-                                <div className="flex justify-between text-sm mb-1">
-                                    <span className="text-slate-600">
-                                        {training.name}
-                                    </span>
-
-                                    <span className="font-semibold text-slate-800">
-                                        {training.value}%
-                                    </span>
-                                </div>
-
-                                <div className="w-full bg-slate-200 rounded-full h-2 overflow-hidden">
-                                    <div
-                                        className={`${training.color} h-2 rounded-full`}
-                                        style={{
-                                            width: `${training.value}%`,
+                                    <Legend
+                                        verticalAlign="bottom"
+                                        height={28}
+                                        iconType="square"
+                                        wrapperStyle={{
+                                            fontSize: "11px",
                                         }}
                                     />
+                                </PieChart>
+                            </ResponsiveContainer>
+                        </div>
+                    </div>
+                </div>
+
+                {/* BOTTOM SECTION */}
+                <div className="grid grid-cols-3 gap-3 flex-1 min-h-0">
+
+                    {/* RECENT USERS */}
+                    <div className="bg-white border border-slate-200 rounded-xl shadow-sm p-3 min-h-0 flex flex-col">
+                        <h2 className="text-base font-bold text-slate-950 mb-2 shrink-0">
+                            Recent Users
+                        </h2>
+
+                        <div className="flex-1 min-h-0 flex flex-col justify-around">
+                            {recentUsers.length === 0 ? (
+                                <p className="text-sm text-slate-400">
+                                    No users found.
+                                </p>
+                            ) : (
+                                recentUsers.map((user) => (
+                                    <div
+                                        key={user.id}
+                                        className="flex items-center justify-between gap-2 border-b border-slate-100 last:border-0 py-1 min-h-0"
+                                    >
+                                        <div className="min-w-0">
+                                            <p className="text-sm font-medium text-slate-900 truncate">
+                                                {user.name}
+                                            </p>
+
+                                            <p className="text-xs text-slate-400 truncate">
+                                                {user.email}
+                                            </p>
+                                        </div>
+
+                                        <span className="text-xs font-semibold text-green-600 shrink-0">
+                                            {user.skill}
+                                        </span>
+                                    </div>
+                                ))
+                            )}
+                        </div>
+                    </div>
+
+                    {/* RECENT ACTIVITIES */}
+                    <div className="bg-white border border-slate-200 rounded-xl shadow-sm p-3 min-h-0 flex flex-col">
+                        <h2 className="text-base font-bold text-slate-950 mb-2 shrink-0">
+                            Recent Activities
+                        </h2>
+
+                        <div className="flex-1 min-h-0 flex flex-col justify-around">
+                            {activities.length === 0 ? (
+                                <p className="text-sm text-slate-400">
+                                    No recent activities.
+                                </p>
+                            ) : (
+                                activities.map((activity) => (
+                                    <div
+                                        key={activity.id}
+                                        className="border-b border-slate-100 last:border-0 py-1 min-h-0"
+                                    >
+                                        <p className="text-sm text-slate-700 truncate">
+                                            {activity.text}
+                                        </p>
+
+                                        <p className="text-xs text-slate-400">
+                                            {formatDate(activity.date)}
+                                        </p>
+                                    </div>
+                                ))
+                            )}
+                        </div>
+                    </div>
+
+                    {/* LESSON PROGRESS */}
+                    <div className="bg-white border border-slate-200 rounded-xl shadow-sm p-3 min-h-0 flex flex-col">
+                        <h2 className="text-base font-bold text-slate-950 mb-3 shrink-0">
+                            Lesson Progress (current levels)
+                        </h2>
+
+                        <div className="space-y-4">
+                            {lessonProgress.map((item) => (
+                                <div key={item.name}>
+                                    <div className="flex justify-between items-center gap-2 text-sm mb-1">
+                                        <span className="text-slate-600">
+                                            {item.name}
+                                        </span>
+
+                                        <span className="font-semibold text-slate-900">
+                                            {item.value}%
+                                        </span>
+                                    </div>
+
+                                    <div className="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
+                                        <div
+                                            className={`${item.color} h-full rounded-full`}
+                                            style={{
+                                                width: `${item.value}%`,
+                                            }}
+                                        />
+                                    </div>
                                 </div>
-                            </div>
-                        ))}
+                            ))}
+                        </div>
                     </div>
                 </div>
             </div>
-
         </div>
     );
 }

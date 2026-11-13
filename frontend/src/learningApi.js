@@ -225,3 +225,12 @@ export function submitExam(level, answers) {
     }),
   });
 }
+
+// ====================================
+// LOAD ACTIVE TRAINING MODULES
+// FROM FASTAPI / SQLITE
+// ====================================
+
+export function loadTrainingModules() {
+  return apiRequest("/training/modules");
+}

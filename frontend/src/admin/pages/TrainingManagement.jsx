@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
     BookOpen,
     Plus,
@@ -12,15 +12,9 @@ import {
     Layers,
 } from "lucide-react";
 
-// Les six cours Beginner définis par ta collègue.
-const beginnerCourses = [
-    "Phishing Fundamentals",
-    "Password & MFA Essentials",
-    "Social Engineering Basics",
-    "Malware Protection Basics",
-    "Safe Browsing & Mobile Apps",
-    "Privacy & Public Wi-Fi",
-];
+const API_BASE = (
+    import.meta.env.VITE_API_URL || "http://127.0.0.1:8000"
+).replace(/\/$/, "");
 
 const levels = ["Beginner", "Intermediate", "Advanced"];
 
@@ -30,60 +24,167 @@ const levelColors = {
     Advanced: "bg-green-100 text-green-700",
 };
 
-// Création des cours et des chapitres de démonstration.
-const createCourse = (level, title, index) => ({
-    id: `${level}-${index}`,
-    title,
-    chapters: Array.from({ length: 3 }, (_, i) => ({
-        id: `${level}-${index}-chapter-${i}`,
-        title: `Chapter ${i + 1}`,
-        content: "",
-    })),
+const emptyCourses = () => ({
+    Beginner: [],
+    Intermediate: [],
+    Advanced: [],
 });
 
-const initialCourses = {
-    Beginner: beginnerCourses.map((title, index) =>
-        createCourse("Beginner", title, index)
-    ),
+function getToken() {
+    for (const store of [localStorage, sessionStorage]) {
+        for (const key of [
+            "access_token",
+            "token",
+            "authToken",
+            "adminToken",
+            "admin_token",
+        ]) {
+            const value = store.getItem(key);
+            if (value) return value;
+        }
+    }
+    return "";
+}
 
-    Intermediate: Array.from({ length: 6 }, (_, index) =>
-        createCourse(
-            "Intermediate",
-            `Intermediate Course ${index + 1}`,
-            index
-        )
-    ),
+async function api(path, { method = "GET", body } = {}) {
+    const token = getToken();
 
-    Advanced: Array.from({ length: 6 }, (_, index) =>
-        createCourse(
-            "Advanced",
-            `Advanced Course ${index + 1}`,
-            index
-        )
-    ),
-};
+    const response = await fetch(`${API_BASE}${path}`, {
+        method,
+        headers: {
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+            ...(body !== undefined
+                ? { "Content-Type": "application/json" }
+                : {}),
+        },
+        ...(body !== undefined
+            ? { body: JSON.stringify(body) }
+            : {}),
+    });
+
+    const data = await response.json().catch(() => null);
+
+    if (!response.ok) {
+        const detail = data?.detail;
+        const message =
+            typeof detail === "string"
+                ? detail
+                : JSON.stringify(detail || data || "Request failed");
+
+        throw new Error(`${response.status}: ${message}`);
+    }
+
+    return data;
+}
+
+function displayContent(raw) {
+    if (!raw) return "";
+
+    try {
+        const parsed = JSON.parse(raw);
+
+        if (typeof parsed === "string") return parsed;
+
+        if (parsed && typeof parsed === "object") {
+            return (
+                [
+                    parsed.objective,
+                    ...(parsed.sections || []).map(
+                        (s) => `${s.heading || ""}\n${s.body || ""}`
+                    ),
+                    parsed.caseTitle,
+                    parsed.case,
+                ]
+                    .filter(Boolean)
+                    .join("\n\n") || JSON.stringify(parsed, null, 2)
+            );
+        }
+    } catch {
+        // Plain text content
+    }
+
+    return raw;
+}
+
+const emptyForm = () => ({
+    title: "",
+    description: "",
+    content: "",
+    question: "",
+    options: ["", "", ""],
+    answer: 0,
+    explanation: "",
+});
 
 export default function TrainingManagement() {
-    const [courses, setCourses] = useState(initialCourses);
+    const [courses, setCourses] = useState(emptyCourses);
     const [activeLevel, setActiveLevel] = useState("Beginner");
     const [expandedCourse, setExpandedCourse] = useState(null);
-
     const [modal, setModal] = useState(null);
-    const [formTitle, setFormTitle] = useState("");
-    const [formContent, setFormContent] = useState("");
-
+    const [form, setForm] = useState(emptyForm);
     const [viewChapter, setViewChapter] = useState(null);
+    const [loading, setLoading] = useState(true);
+    const [saving, setSaving] = useState(false);
+    const [error, setError] = useState("");
+    const [notice, setNotice] = useState("");
+    const [deleteTarget, setDeleteTarget] = useState(null);
+    const [deleting, setDeleting] = useState(false);
+
+    // Inactive modules and lessons remain hidden.
+    const showInactive = false;
+
+    const loadCourses = useCallback(async () => {
+        setLoading(true);
+        setError("");
+
+        try {
+            const modules = await api(
+                "/admin/training/modules?include_inactive=true"
+            );
+
+            const grouped = emptyCourses();
+
+            for (const module of modules) {
+                const level =
+                    module.level?.charAt(0).toUpperCase() +
+                    module.level?.slice(1);
+
+                if (!grouped[level]) continue;
+
+                grouped[level].push({
+                    ...module,
+                    chapters: (module.lessons || []).map((lesson) => ({
+                        ...lesson,
+                    })),
+                });
+            }
+
+            setCourses(grouped);
+        } catch (err) {
+            setError(`Unable to load training: ${err.message}`);
+        } finally {
+            setLoading(false);
+        }
+    }, []);
+
+    useEffect(() => {
+        loadCourses();
+    }, [loadCourses]);
+
+    const visibleCourses = (level) =>
+        courses[level].filter((m) => showInactive || m.is_active);
+
+    const visibleChapters = (course) =>
+        course.chapters.filter((c) => showInactive || c.is_active);
 
     const countChapters = (level) =>
-        courses[level].reduce(
-            (total, course) => total + course.chapters.length,
+        visibleCourses(level).reduce(
+            (sum, m) => sum + visibleChapters(m).length,
             0
         );
 
-    // Ajouter un cours
     const openAddCourse = () => {
-        setFormTitle("");
-        setFormContent("");
+        setForm(emptyForm());
         setModal({
             type: "course",
             mode: "add",
@@ -91,186 +192,227 @@ export default function TrainingManagement() {
         });
     };
 
-    // Modifier un cours
     const openEditCourse = (course) => {
-        setFormTitle(course.title);
-        setFormContent("");
+        setForm({
+            ...emptyForm(),
+            title: course.title,
+            description: course.description || "",
+        });
+
         setModal({
             type: "course",
             mode: "edit",
-            level: activeLevel,
             courseId: course.id,
         });
     };
 
-    // Ajouter un chapitre
     const openAddChapter = (courseId) => {
-        setFormTitle("");
-        setFormContent("");
+        setForm(emptyForm());
+
         setModal({
             type: "chapter",
             mode: "add",
-            level: activeLevel,
             courseId,
         });
     };
 
-    // Modifier un chapitre
     const openEditChapter = (courseId, chapter) => {
-        setFormTitle(chapter.title);
-        setFormContent(chapter.content);
+        setForm({
+            title: chapter.title,
+            description: "",
+            content: chapter.content || "",
+            question: chapter.question || "",
+            options: [...(chapter.options || ["", "", ""])],
+            answer: chapter.answer || 0,
+            explanation: chapter.explanation || "",
+        });
+
         setModal({
             type: "chapter",
             mode: "edit",
-            level: activeLevel,
             courseId,
             chapterId: chapter.id,
         });
     };
 
-    // Enregistrer un cours ou un chapitre
-    const saveItem = (event) => {
+    const saveItem = async (event) => {
         event.preventDefault();
 
-        const title = formTitle.trim();
-        const content = formContent.trim();
+        if (!modal || !form.title.trim() || saving) return;
 
-        if (!title || !modal) return;
+        setSaving(true);
+        setError("");
+        setNotice("");
 
-        const level = modal.level;
+        try {
+            if (modal.type === "course") {
+                if (modal.mode === "add") {
+                    const id = `module-${crypto.randomUUID()}`;
 
-        if (modal.type === "course") {
-            setCourses((previous) => ({
-                ...previous,
-                [level]:
-                    modal.mode === "add"
-                        ? [
-                            ...previous[level],
-                            {
-                                id: crypto.randomUUID(),
-                                title,
-                                chapters: Array.from(
-                                    { length: 3 },
-                                    (_, index) => ({
-                                        id: crypto.randomUUID(),
-                                        title: `Chapter ${index + 1}`,
-                                        content: "",
-                                    })
-                                ),
+                    await api("/admin/training/modules", {
+                        method: "POST",
+                        body: {
+                            id,
+                            level: modal.level.toLowerCase(),
+                            title: form.title.trim(),
+                            description: form.description,
+                        },
+                    });
+                } else {
+                    await api(
+                        `/admin/training/modules/${encodeURIComponent(
+                            modal.courseId
+                        )}`,
+                        {
+                            method: "PUT",
+                            body: {
+                                title: form.title.trim(),
+                                description: form.description,
                             },
-                        ]
-                        : previous[level].map((course) =>
-                            course.id === modal.courseId
-                                ? { ...course, title }
-                                : course
-                        ),
-            }));
-        } else {
-            setCourses((previous) => ({
-                ...previous,
-                [level]: previous[level].map((course) => {
-                    if (course.id !== modal.courseId) {
-                        return course;
-                    }
+                        }
+                    );
+                }
+            } else {
+                const options = form.options.map((o) => o.trim());
 
-                    if (modal.mode === "add") {
-                        return {
-                            ...course,
-                            chapters: [
-                                ...course.chapters,
-                                {
-                                    id: crypto.randomUUID(),
-                                    title,
-                                    content,
-                                },
-                            ],
-                        };
-                    }
+                if (
+                    options.length < 2 ||
+                    options.length > 4 ||
+                    options.some((o) => !o)
+                ) {
+                    throw new Error(
+                        "Provide 2 to 4 nonempty answer options."
+                    );
+                }
 
-                    return {
-                        ...course,
-                        chapters: course.chapters.map((chapter) =>
-                            chapter.id === modal.chapterId
-                                ? { ...chapter, title, content }
-                                : chapter
-                        ),
-                    };
-                }),
-            }));
+                if (!form.question.trim()) {
+                    throw new Error(
+                        "A quiz question is required for each lesson."
+                    );
+                }
+
+                if (
+                    form.answer < 0 ||
+                    form.answer >= options.length
+                ) {
+                    throw new Error("Select a valid correct answer.");
+                }
+
+                const body = {
+                    title: form.title.trim(),
+                    content: form.content,
+                    question: form.question.trim(),
+                    options,
+                    answer: Number(form.answer),
+                    explanation: form.explanation,
+                };
+
+                if (modal.mode === "add") {
+                    await api("/admin/training/lessons", {
+                        method: "POST",
+                        body: {
+                            ...body,
+                            module_id: modal.courseId,
+                        },
+                    });
+                } else {
+                    await api(
+                        `/admin/training/lessons/${encodeURIComponent(
+                            modal.chapterId
+                        )}`,
+                        {
+                            method: "PUT",
+                            body,
+                        }
+                    );
+                }
+            }
+
+            setModal(null);
+            setNotice("Changes saved in the database.");
+            await loadCourses();
+        } catch (err) {
+            setError(`Save failed: ${err.message}`);
+        } finally {
+            setSaving(false);
         }
-
-        setModal(null);
     };
 
-    // Supprimer un cours
-    const deleteCourse = (courseId) => {
-        if (
-            !window.confirm(
-                "Are you sure you want to delete this course and its chapters?"
-            )
-        ) {
-            return;
+    const confirmDelete = async () => {
+        if (!deleteTarget || deleting) return;
+
+        const { type, id } = deleteTarget;
+        const noun = type === "course" ? "Module" : "Course";
+        setDeleting(true);
+        setError("");
+        setNotice("");
+
+        try {
+            const path = type === "course" ? "modules" : "lessons";
+            await api(
+                `/admin/training/${path}/${encodeURIComponent(id)}`,
+                { method: "DELETE" }
+            );
+
+            setDeleteTarget(null);
+            setNotice(`${noun} deleted from the active training list.`);
+
+            if (type === "course" && expandedCourse === id) {
+                setExpandedCourse(null);
+            }
+
+            await loadCourses();
+        } catch (err) {
+            setError(`Delete failed: ${err.message}`);
+            setDeleteTarget(null);
+        } finally {
+            setDeleting(false);
         }
-
-        setCourses((previous) => ({
-            ...previous,
-            [activeLevel]: previous[activeLevel].filter(
-                (course) => course.id !== courseId
-            ),
-        }));
-
-        if (expandedCourse === courseId) {
-            setExpandedCourse(null);
-        }
-    };
-
-    // Supprimer un chapitre
-    const deleteChapter = (courseId, chapterId) => {
-        if (
-            !window.confirm(
-                "Are you sure you want to delete this chapter?"
-            )
-        ) {
-            return;
-        }
-
-        setCourses((previous) => ({
-            ...previous,
-            [activeLevel]: previous[activeLevel].map((course) =>
-                course.id === courseId
-                    ? {
-                        ...course,
-                        chapters: course.chapters.filter(
-                            (chapter) => chapter.id !== chapterId
-                        ),
-                    }
-                    : course
-            ),
-        }));
     };
 
     return (
         <div className="w-full min-w-0 space-y-5">
 
-            {/* PAGE HEADER */}
+            {/* HEADER */}
             <div className="flex flex-wrap justify-between items-center gap-3">
-                <div>
-                    <h1 className="text-2xl font-bold text-slate-900">
-                        Training Management
-                    </h1>
-                    <p className="text-sm text-slate-500 mt-1">
-                        Manage cybersecurity courses and chapters
-                    </p>
-                </div>
+                <h1 className="text-3xl font-bold text-slate-900">
+                    Training Management
+                </h1>
 
                 <button
+                    type="button"
                     onClick={openAddCourse}
                     className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg"
                 >
                     <Plus size={18} />
-                    Add Course
+                    Add Module
                 </button>
             </div>
+
+            {/* MESSAGES */}
+            {error && (
+                <div
+                    role="alert"
+                    className="rounded-lg bg-red-50 border border-red-200 text-red-700 p-3 text-sm"
+                >
+                    {error}
+                </div>
+            )}
+
+            {notice && (
+                <div
+                    role="status"
+                    className="rounded-lg bg-green-50 border border-green-200 text-green-700 p-3 text-sm"
+                >
+                    {notice}
+                </div>
+            )}
+
+            {loading && (
+                <p className="text-sm text-slate-500">
+                    Loading training from database...
+                </p>
+            )}
 
             {/* LEVEL CARDS */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -296,13 +438,15 @@ export default function TrainingManagement() {
                         <div className="flex items-center justify-between mt-5">
                             <div>
                                 <p className="text-2xl font-bold text-slate-900">
-                                    {courses[level].length}
+                                    {visibleCourses(level).length}
                                 </p>
+
                                 <p className="text-sm text-slate-500">
-                                    Courses
+                                    Modules
                                 </p>
+
                                 <p className="text-xs text-slate-400 mt-1">
-                                    {countChapters(level)} Chapters
+                                    {countChapters(level)} Courses
                                 </p>
                             </div>
 
@@ -315,28 +459,31 @@ export default function TrainingManagement() {
                 ))}
             </div>
 
-            {/* COURSES LIST */}
+            {/* MODULE LIST */}
             <div className="bg-white border border-slate-200 rounded-xl shadow-sm p-4 lg:p-5">
-                <div className="flex flex-wrap justify-between items-center gap-3 mb-5">
-                    <div>
-                        <h2 className="text-lg font-bold text-slate-900">
-                            {activeLevel} Training Courses
-                        </h2>
 
-                        <p className="text-sm text-slate-500 mt-1">
-                            {courses[activeLevel].length} courses •{" "}
-                            {countChapters(activeLevel)} chapters
-                        </p>
-                    </div>
+                <div className="mb-5">
+                    <h2 className="text-lg font-bold text-slate-900">
+                        {activeLevel} Training Modules
+                    </h2>
+
+                    <p className="text-sm text-slate-500 mt-1">
+                        {visibleCourses(activeLevel).length} modules
+                        {" • "}
+                        {countChapters(activeLevel)} courses
+                    </p>
                 </div>
 
                 <div className="space-y-3">
-                    {courses[activeLevel].map((course) => (
+                    {visibleCourses(activeLevel).map((course) => (
                         <div
                             key={course.id}
-                            className="border border-slate-200 rounded-xl overflow-hidden"
+                            className={`border rounded-xl overflow-hidden ${course.is_active
+                                ? "border-slate-200"
+                                : "border-amber-300 opacity-75"
+                                }`}
                         >
-                            {/* COURSE HEADER */}
+                            {/* MODULE ROW */}
                             <div className="flex items-center justify-between gap-3 p-4 hover:bg-slate-50">
 
                                 <button
@@ -361,7 +508,7 @@ export default function TrainingManagement() {
                                         </h3>
 
                                         <p className="text-xs text-slate-500 mt-1">
-                                            {course.chapters.length} chapters
+                                            {visibleChapters(course).length} courses
                                         </p>
                                     </div>
                                 </button>
@@ -370,8 +517,7 @@ export default function TrainingManagement() {
                                     <button
                                         type="button"
                                         onClick={() => openEditCourse(course)}
-                                        title="Edit course"
-                                        aria-label={`Edit ${course.title}`}
+                                        title="Edit module"
                                         className="text-blue-600"
                                     >
                                         <Pencil size={18} />
@@ -379,9 +525,10 @@ export default function TrainingManagement() {
 
                                     <button
                                         type="button"
-                                        onClick={() => deleteCourse(course.id)}
-                                        title="Delete course"
-                                        aria-label={`Delete ${course.title}`}
+                                        onClick={() =>
+                                            setDeleteTarget({ type: "course", id: course.id, title: course.title, subtitle: `${activeLevel} · ${visibleChapters(course).length} courses` })
+                                        }
+                                        title="Delete module"
                                         className="text-red-500"
                                     >
                                         <Trash2 size={18} />
@@ -407,11 +554,11 @@ export default function TrainingManagement() {
                                 </div>
                             </div>
 
-                            {/* CHAPTERS */}
+                            {/* COURSE LIST */}
                             {expandedCourse === course.id && (
                                 <div className="border-t border-slate-200 p-4 bg-slate-50 space-y-3">
 
-                                    {course.chapters.map((chapter, index) => (
+                                    {visibleChapters(course).map((chapter) => (
                                         <div
                                             key={chapter.id}
                                             className="bg-white border border-slate-200 rounded-lg p-3 flex items-center justify-between gap-3"
@@ -428,7 +575,7 @@ export default function TrainingManagement() {
                                                     </p>
 
                                                     <p className="text-xs text-slate-500 mt-1">
-                                                        Chapter {index + 1}
+                                                        Course {chapter.position + 1}
                                                     </p>
                                                 </div>
                                             </div>
@@ -436,9 +583,10 @@ export default function TrainingManagement() {
                                             <div className="flex items-center gap-3 shrink-0">
                                                 <button
                                                     type="button"
-                                                    onClick={() => setViewChapter(chapter)}
-                                                    title="View chapter"
-                                                    aria-label={`View ${chapter.title}`}
+                                                    onClick={() =>
+                                                        setViewChapter(chapter)
+                                                    }
+                                                    title="View course"
                                                     className="text-indigo-600"
                                                 >
                                                     <Eye size={18} />
@@ -447,10 +595,12 @@ export default function TrainingManagement() {
                                                 <button
                                                     type="button"
                                                     onClick={() =>
-                                                        openEditChapter(course.id, chapter)
+                                                        openEditChapter(
+                                                            course.id,
+                                                            chapter
+                                                        )
                                                     }
-                                                    title="Edit chapter"
-                                                    aria-label={`Edit ${chapter.title}`}
+                                                    title="Edit course"
                                                     className="text-blue-600"
                                                 >
                                                     <Pencil size={18} />
@@ -459,10 +609,9 @@ export default function TrainingManagement() {
                                                 <button
                                                     type="button"
                                                     onClick={() =>
-                                                        deleteChapter(course.id, chapter.id)
+                                                        setDeleteTarget({ type: "chapter", id: chapter.id, title: chapter.title, subtitle: `${course.title} · Course ${chapter.position + 1}` })
                                                     }
-                                                    title="Delete chapter"
-                                                    aria-label={`Delete ${chapter.title}`}
+                                                    title="Delete course"
                                                     className="text-red-500"
                                                 >
                                                     <Trash2 size={18} />
@@ -473,30 +622,85 @@ export default function TrainingManagement() {
 
                                     <button
                                         type="button"
-                                        onClick={() => openAddChapter(course.id)}
+                                        onClick={() =>
+                                            openAddChapter(course.id)
+                                        }
                                         className="flex items-center gap-2 text-blue-600 font-medium text-sm"
                                     >
                                         <Plus size={17} />
-                                        Add Chapter
+                                        Add Course
                                     </button>
                                 </div>
                             )}
                         </div>
                     ))}
 
-                    {courses[activeLevel].length === 0 && (
-                        <p className="text-center text-slate-500 py-10">
-                            No courses available.
-                        </p>
-                    )}
+                    {!loading &&
+                        visibleCourses(activeLevel).length === 0 && (
+                            <p className="text-center text-slate-500 py-10">
+                                No modules available.
+                            </p>
+                        )}
                 </div>
             </div>
+
+            {/* DELETE CONFIRMATION MODAL */}
+            {deleteTarget && (
+                <div className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/50 p-4">
+                    <div
+                        role="alertdialog"
+                        aria-modal="true"
+                        aria-labelledby="delete-title"
+                        aria-describedby="delete-description"
+                        className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl"
+                    >
+                        <div className="flex items-start gap-3">
+                            <div className="rounded-xl bg-red-50 p-3 text-red-600">
+                                <Trash2 size={22} />
+                            </div>
+                            <div>
+                                <h2 id="delete-title" className="text-xl font-bold text-slate-900">
+                                    Delete {deleteTarget.type === "course" ? "Module" : "Course"}?
+                                </h2>
+                                <p id="delete-description" className="mt-2 text-sm leading-6 text-slate-600">
+                                    Are you sure you want to delete this {deleteTarget.type === "course" ? "module" : "course"}?
+                                </p>
+                            </div>
+                        </div>
+
+                        <div className="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-4">
+                            <p className="font-semibold text-slate-900 break-words">{deleteTarget.title}</p>
+                            <p className="mt-1 text-sm text-slate-500">{deleteTarget.subtitle}</p>
+                        </div>
+
+                        <div className="mt-6 flex justify-end gap-3">
+                            <button
+                                type="button"
+                                disabled={deleting}
+                                onClick={() => setDeleteTarget(null)}
+                                className="rounded-lg border border-slate-300 px-4 py-2 text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                type="button"
+                                disabled={deleting}
+                                onClick={confirmDelete}
+                                className="flex items-center gap-2 rounded-lg bg-red-600 px-4 py-2 font-medium text-white hover:bg-red-700 disabled:opacity-50"
+                            >
+                                <Trash2 size={17} />
+                                {deleting ? "Deleting..." : `Delete ${deleteTarget.type === "course" ? "Module" : "Course"}`}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
 
             {/* ADD / EDIT MODAL */}
             {modal && (
                 <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4">
                     <div
-                        className="bg-white rounded-xl shadow-xl w-full max-w-lg p-6 max-h-[90vh] overflow-y-auto"
+                        className="bg-white rounded-xl shadow-xl w-full max-w-xl p-6 max-h-[90vh] overflow-y-auto"
                         role="dialog"
                         aria-modal="true"
                         aria-label="Manage Training Content"
@@ -504,7 +708,9 @@ export default function TrainingManagement() {
                         <div className="flex justify-between items-center mb-5">
                             <h2 className="text-xl font-bold text-slate-900">
                                 {modal.mode === "add" ? "Add" : "Edit"}{" "}
-                                {modal.type === "course" ? "Course" : "Chapter"}
+                                {modal.type === "course"
+                                    ? "Module"
+                                    : "Course"}
                             </h2>
 
                             <button
@@ -516,49 +722,175 @@ export default function TrainingManagement() {
                             </button>
                         </div>
 
-                        <form onSubmit={saveItem} className="space-y-4">
-                            <div>
-                                <label
-                                    htmlFor="training-title"
-                                    className="block text-sm font-medium mb-1"
-                                >
-                                    {modal.type === "course"
-                                        ? "Course Title"
-                                        : "Chapter Title"}
-                                </label>
-
+                        <form
+                            onSubmit={saveItem}
+                            className="space-y-4"
+                        >
+                            <label className="block text-sm font-medium">
+                                Title
                                 <input
-                                    id="training-title"
                                     required
-                                    value={formTitle}
+                                    maxLength={200}
+                                    value={form.title}
                                     onChange={(e) =>
-                                        setFormTitle(e.target.value)
+                                        setForm({
+                                            ...form,
+                                            title: e.target.value,
+                                        })
                                     }
-                                    className="w-full border border-slate-300 rounded-lg p-3 outline-blue-500"
-                                    placeholder="Enter title"
+                                    className="w-full border rounded-lg p-3 mt-1"
                                 />
-                            </div>
+                            </label>
 
-                            {modal.type === "chapter" && (
-                                <div>
-                                    <label
-                                        htmlFor="training-content"
-                                        className="block text-sm font-medium mb-1"
-                                    >
-                                        Chapter Content
+                            {modal.type === "course" ? (
+                                <label className="block text-sm font-medium">
+                                    Description
+                                    <textarea
+                                        rows={3}
+                                        value={form.description}
+                                        onChange={(e) =>
+                                            setForm({
+                                                ...form,
+                                                description: e.target.value,
+                                            })
+                                        }
+                                        className="w-full border rounded-lg p-3 mt-1"
+                                    />
+                                </label>
+                            ) : (
+                                <>
+                                    <label className="block text-sm font-medium">
+                                        Course Content
+                                        <textarea
+                                            rows={5}
+                                            value={form.content}
+                                            onChange={(e) =>
+                                                setForm({
+                                                    ...form,
+                                                    content: e.target.value,
+                                                })
+                                            }
+                                            className="w-full border rounded-lg p-3 mt-1"
+                                        />
                                     </label>
 
-                                    <textarea
-                                        id="training-content"
-                                        value={formContent}
-                                        onChange={(e) =>
-                                            setFormContent(e.target.value)
-                                        }
-                                        rows={5}
-                                        className="w-full border border-slate-300 rounded-lg p-3 outline-blue-500"
-                                        placeholder="Enter chapter content"
-                                    />
-                                </div>
+                                    <label className="block text-sm font-medium">
+                                        Quiz Question
+                                        <input
+                                            required
+                                            value={form.question}
+                                            onChange={(e) =>
+                                                setForm({
+                                                    ...form,
+                                                    question: e.target.value,
+                                                })
+                                            }
+                                            className="w-full border rounded-lg p-3 mt-1"
+                                        />
+                                    </label>
+
+                                    <div>
+                                        <p className="text-sm font-medium mb-2">
+                                            Answer options (2–4)
+                                        </p>
+
+                                        {form.options.map((option, i) => (
+                                            <div
+                                                key={i}
+                                                className="flex gap-2 items-center mb-2"
+                                            >
+                                                <input
+                                                    required
+                                                    value={option}
+                                                    onChange={(e) =>
+                                                        setForm((f) => ({
+                                                            ...f,
+                                                            options: f.options.map(
+                                                                (o, j) =>
+                                                                    j === i
+                                                                        ? e.target.value
+                                                                        : o
+                                                            ),
+                                                        }))
+                                                    }
+                                                    placeholder={`Option ${i + 1}`}
+                                                    className="flex-1 min-w-0 border rounded-lg p-2"
+                                                />
+
+                                                <label className="text-xs whitespace-nowrap">
+                                                    <input
+                                                        type="radio"
+                                                        name="correct"
+                                                        checked={form.answer === i}
+                                                        onChange={() =>
+                                                            setForm({
+                                                                ...form,
+                                                                answer: i,
+                                                            })
+                                                        }
+                                                    />{" "}
+                                                    Correct
+                                                </label>
+
+                                                {form.options.length > 2 && (
+                                                    <button
+                                                        type="button"
+                                                        onClick={() =>
+                                                            setForm((f) => ({
+                                                                ...f,
+                                                                options: f.options.filter(
+                                                                    (_, j) => j !== i
+                                                                ),
+                                                                answer:
+                                                                    f.answer === i
+                                                                        ? 0
+                                                                        : f.answer > i
+                                                                            ? f.answer - 1
+                                                                            : f.answer,
+                                                            }))
+                                                        }
+                                                        title="Remove option"
+                                                    >
+                                                        <X size={16} />
+                                                    </button>
+                                                )}
+                                            </div>
+                                        ))}
+
+                                        {form.options.length < 4 && (
+                                            <button
+                                                type="button"
+                                                className="text-sm text-blue-600"
+                                                onClick={() =>
+                                                    setForm({
+                                                        ...form,
+                                                        options: [
+                                                            ...form.options,
+                                                            "",
+                                                        ],
+                                                    })
+                                                }
+                                            >
+                                                + Add option
+                                            </button>
+                                        )}
+                                    </div>
+
+                                    <label className="block text-sm font-medium">
+                                        Answer Explanation
+                                        <textarea
+                                            rows={3}
+                                            value={form.explanation}
+                                            onChange={(e) =>
+                                                setForm({
+                                                    ...form,
+                                                    explanation: e.target.value,
+                                                })
+                                            }
+                                            className="w-full border rounded-lg p-3 mt-1"
+                                        />
+                                    </label>
+                                </>
                             )}
 
                             <div className="flex justify-end gap-3 pt-2">
@@ -571,10 +903,15 @@ export default function TrainingManagement() {
                                 </button>
 
                                 <button
+                                    disabled={saving}
                                     type="submit"
-                                    className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+                                    className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
                                 >
-                                    {modal.mode === "add" ? "Add" : "Save Changes"}
+                                    {saving
+                                        ? "Saving..."
+                                        : modal.mode === "add"
+                                            ? "Add"
+                                            : "Save Changes"}
                                 </button>
                             </div>
                         </form>
@@ -582,24 +919,26 @@ export default function TrainingManagement() {
                 </div>
             )}
 
-            {/* VIEW CHAPTER MODAL */}
+            {/* COURSE DETAILS MODAL */}
             {viewChapter && (
                 <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4">
                     <div
-                        className="bg-white rounded-xl shadow-xl w-full max-w-lg p-6 max-h-[90vh] overflow-y-auto"
+                        className="bg-white rounded-xl shadow-xl w-full max-w-xl p-6 max-h-[90vh] overflow-y-auto"
                         role="dialog"
                         aria-modal="true"
-                        aria-label="Chapter Details"
+                        aria-label="Course Details"
                     >
                         <div className="flex justify-between items-center mb-5">
                             <h2 className="text-xl font-bold text-slate-900">
-                                Chapter Details
+                                Course Details
                             </h2>
 
                             <button
                                 type="button"
-                                onClick={() => setViewChapter(null)}
-                                aria-label="Close chapter"
+                                onClick={() =>
+                                    setViewChapter(null)
+                                }
+                                aria-label="Close"
                             >
                                 <X size={22} />
                             </button>
@@ -610,13 +949,45 @@ export default function TrainingManagement() {
                         </h3>
 
                         <p className="text-sm text-slate-600 mt-4 whitespace-pre-wrap break-words">
-                            {viewChapter.content || "Content not added yet."}
+                            {displayContent(viewChapter.content) ||
+                                "Content not added yet."}
                         </p>
+
+                        {viewChapter.question && (
+                            <div className="mt-4 border-t pt-4">
+                                <p className="font-semibold text-sm">
+                                    Question: {viewChapter.question}
+                                </p>
+
+                                {(viewChapter.options || []).map(
+                                    (o, i) => (
+                                        <p
+                                            key={i}
+                                            className={`text-sm mt-2 ${viewChapter.answer === i
+                                                ? "text-green-700 font-semibold"
+                                                : "text-slate-600"
+                                                }`}
+                                        >
+                                            {i + 1}. {o}
+                                        </p>
+                                    )
+                                )}
+
+                                {viewChapter.explanation && (
+                                    <p className="text-sm text-slate-600 mt-3">
+                                        Explanation:{" "}
+                                        {viewChapter.explanation}
+                                    </p>
+                                )}
+                            </div>
+                        )}
 
                         <div className="flex justify-end mt-6">
                             <button
                                 type="button"
-                                onClick={() => setViewChapter(null)}
+                                onClick={() =>
+                                    setViewChapter(null)
+                                }
                                 className="px-4 py-2 bg-blue-600 text-white rounded-lg"
                             >
                                 Close

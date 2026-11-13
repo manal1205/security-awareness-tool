@@ -10,6 +10,7 @@ import {
 
 import Dashboard from "./Dashboard";
 import AdminApp from "./admin/AdminApp";
+import ActivateInvitation from "./ActivateInvitation";
 import "./App.css";
 
 const API_URL = "http://127.0.0.1:8000";
@@ -36,6 +37,10 @@ const POSITIONS = [
 ];
 
 export default function App() {
+  const isInvitationPage = ["/activate-invitation", "/activate-account"].includes(
+    window.location.pathname.replace(/\/$/, "")
+  );
+
   const [page, setPage] = useState("welcome");
 
   const [token, setToken] = useState(
@@ -57,6 +62,11 @@ export default function App() {
   // ==========================================
 
   useEffect(() => {
+    if (isInvitationPage) {
+      setCheckingSession(false);
+      return;
+    }
+
     let cancelled = false;
 
     async function restoreSession() {
@@ -325,6 +335,26 @@ export default function App() {
   }
 
   // ==========================================
+  // INVITATION ACTIVATION FROM EMAIL LINK
+  // ==========================================
+
+  // The activation page takes priority even if an admin is already logged in.
+  // This allows an invited user to open their invitation on the same browser.
+  if (isInvitationPage) {
+    const leaveInvitation = (destination) => {
+      window.history.replaceState({}, "", "/");
+      changePage(destination);
+    };
+
+    return (
+      <ActivateInvitation
+        onLogin={() => leaveInvitation("login")}
+        onWelcome={() => leaveInvitation("welcome")}
+      />
+    );
+  }
+
+  // ==========================================
   // CHECK SESSION
   // ==========================================
 
@@ -465,9 +495,8 @@ export default function App() {
   return (
     <div className="login-page">
       <div
-        className={`login-card ${
-          register ? "register-card" : ""
-        }`}
+        className={`login-card ${register ? "register-card" : ""
+          }`}
       >
         <h1>Security Awareness</h1>
 
@@ -690,9 +719,8 @@ export default function App() {
 
           {message && (
             <p
-              className={`login-message ${
-                success ? "success" : ""
-              }`}
+              className={`login-message ${success ? "success" : ""
+                }`}
               role="status"
             >
               {message}

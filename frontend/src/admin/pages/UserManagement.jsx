@@ -1,89 +1,39 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
     Plus,
     Search,
     Pencil,
     Trash2,
     X,
-    Check,
-    Ban,
     Eye,
     BookOpen,
     Award,
     ClipboardCheck,
 } from "lucide-react";
 
-// Données de démonstration : remplacées plus tard par le backend.
-const initialUsers = [
-    {
-        id: 1,
-        name: "User 001",
-        email: "user001@example.com",
-        position: "Developer",
-        status: "Active",
-        skill: "Beginner",
-        completedLessons: 5,
-        totalLessons: 18,
-        passedExams: 0,
-        certificates: 0,
-    },
-    {
-        id: 2,
-        name: "User 002",
-        email: "user002@example.com",
-        position: "Teacher",
-        status: "Active",
-        skill: "Intermediate",
-        completedLessons: 12,
-        totalLessons: 18,
-        passedExams: 1,
-        certificates: 1,
-    },
-    {
-        id: 3,
-        name: "User 003",
-        email: "user003@example.com",
-        position: "Engineer",
-        status: "Inactive",
-        skill: "Advanced",
-        completedLessons: 16,
-        totalLessons: 18,
-        passedExams: 2,
-        certificates: 2,
-    },
-    {
-        id: 4,
-        name: "User 004",
-        email: "user004@example.com",
-        position: "Student",
-        status: "Active",
-        skill: "Beginner",
-        completedLessons: 3,
-        totalLessons: 18,
-        passedExams: 0,
-        certificates: 0,
-    },
-    {
-        id: 5,
-        name: "New Applicant",
-        email: "applicant@example.com",
-        position: "Designer",
-        status: "Pending",
-        skill: "Not Evaluated",
-        completedLessons: 0,
-        totalLessons: 18,
-        passedExams: 0,
-        certificates: 0,
-    },
+// ==============================
+// FASTAPI
+// ==============================
+
+const API_URL = "http://127.0.0.1:8000";
+
+// ==============================
+// PROFESSIONAL POSITIONS
+// ==============================
+
+const POSITIONS = [
+    ["employee", "Employee"],
+    ["manager", "Manager"],
+    ["team_leader", "Team Leader"],
+    ["it_security", "IT / Security Staff"],
+    ["student", "Student"],
+    ["other", "Other"],
 ];
 
-const emptyForm = {
-    name: "",
-    email: "",
-    position: "",
-    status: "Active",
-};
+// ==============================
+// SKILL COLORS
+// ==============================
 
 const skillColor = {
     "Not Evaluated": "bg-slate-100 text-slate-600",
@@ -92,14 +42,10 @@ const skillColor = {
     Advanced: "bg-green-100 text-green-700",
 };
 
-const statusColor = {
-    Active: "text-green-600",
-    Inactive: "text-red-500",
-    Pending: "text-amber-600",
-    Rejected: "text-slate-500",
-};
+// ==============================
+// HELPERS
+// ==============================
 
-// Calcul du pourcentage à partir des leçons terminées.
 const getProgress = (user) => {
     if (!user.totalLessons) return 0;
 
@@ -114,149 +60,568 @@ const getProgress = (user) => {
     );
 };
 
+const getPositionLabel = (value) => {
+    return (
+        POSITIONS.find(([code]) => code === value)?.[1] ||
+        value ||
+        "—"
+    );
+};
+
+const getApiError = async (response) => {
+    const body = await response.json().catch(() => ({}));
+    const detail = body.detail;
+
+    if (Array.isArray(detail)) {
+        return detail.map((item) => item.msg).join("; ");
+    }
+
+    if (typeof detail === "string") {
+        return detail;
+    }
+
+    return `Erreur API (${response.status}).`;
+};
+
+// ==============================
+// USER MANAGEMENT COMPONENT
+// ==============================
+
 export default function UserManagement() {
-    const [users, setUsers] = useState(initialUsers);
+
+    // ==============================
+    // USERS
+    // ==============================
+
+    const [users, setUsers] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [loadError, setLoadError] = useState("");
+    const [reloadKey, setReloadKey] = useState(0);
+    const [actionSuccess, setActionSuccess] = useState("");
+
+    // ==============================
+    // ADD USER / INVITATION
+    // ==============================
+
+    const [showInviteModal, setShowInviteModal] =
+        useState(false);
+
+    const [inviteForm, setInviteForm] = useState({
+        full_name: "",
+        email: "",
+        professional_position: "",
+    });
+
+    const [inviteSending, setInviteSending] =
+        useState(false);
+
+    const [inviteError, setInviteError] = useState("");
+
+    // ==============================
+    // EDIT USER
+    // ==============================
+
+    const [editingUserId, setEditingUserId] =
+        useState(null);
+
+    const [editForm, setEditForm] = useState({
+        full_name: "",
+        email: "",
+        professional_position: "",
+    });
+
+    const [editSaving, setEditSaving] = useState(false);
+    const [editError, setEditError] = useState("");
+
+    // ==============================
+    // DELETE USER
+    // ==============================
+
+    const [userToDelete, setUserToDelete] =
+        useState(null);
+
+    const [deleteLoading, setDeleteLoading] =
+        useState(false);
+
+    const [deleteError, setDeleteError] =
+        useState("");
+
+    // ==============================
+    // SEARCH AND DETAILS
+    // ==============================
+
     const [search, setSearch] = useState("");
-    const [statusFilter, setStatusFilter] = useState("All");
-    const [showModal, setShowModal] = useState(false);
-    const [editingId, setEditingId] = useState(null);
-    const [form, setForm] = useState({ ...emptyForm });
-    const [selectedUserId, setSelectedUserId] = useState(null);
+
+    const [selectedUserId, setSelectedUserId] =
+        useState(null);
 
     const selectedUser = users.find(
         (user) => user.id === selectedUserId
     );
 
-    const pendingCount = users.filter(
-        (user) => user.status === "Pending"
-    ).length;
-
     const filteredUsers = users.filter((user) => {
-        const matchesSearch =
-            `${user.name} ${user.email} ${user.position}`
-                .toLowerCase()
-                .includes(search.toLowerCase());
+        const text = [
+            user.name,
+            user.email,
+            user.position,
+            getPositionLabel(user.position),
+        ]
+            .join(" ")
+            .toLowerCase();
 
-        const matchesStatus =
-            statusFilter === "All" ||
-            user.status === statusFilter;
-
-        return matchesSearch && matchesStatus;
+        return text.includes(search.toLowerCase());
     });
 
-    const openAdd = () => {
-        setEditingId(null);
-        setForm({ ...emptyForm });
-        setShowModal(true);
-    };
+    // ==============================
+    // LOAD USERS FROM FASTAPI
+    // ==============================
 
-    const openEdit = (user) => {
-        setEditingId(user.id);
-        setForm({
-            name: user.name,
-            email: user.email,
-            position: user.position,
-            status: user.status,
-        });
-        setShowModal(true);
-    };
+    useEffect(() => {
+        const controller = new AbortController();
 
-    const saveUser = (event) => {
+        const loadUsers = async () => {
+            setLoading(true);
+            setLoadError("");
+
+            try {
+                const token =
+                    localStorage.getItem("access_token");
+
+                if (!token) {
+                    throw new Error(
+                        "Session introuvable. Connectez-vous comme administrateur."
+                    );
+                }
+
+                const response = await fetch(
+                    `${API_URL}/admin/users`,
+                    {
+                        headers: {
+                            Authorization: `Bearer ${token}`,
+                        },
+                        signal: controller.signal,
+                    }
+                );
+
+                if (!response.ok) {
+                    if (response.status === 401) {
+                        throw new Error(
+                            "Session expirée. Reconnectez-vous."
+                        );
+                    }
+
+                    if (response.status === 403) {
+                        throw new Error(
+                            "Accès réservé à l'administrateur."
+                        );
+                    }
+
+                    throw new Error(
+                        await getApiError(response)
+                    );
+                }
+
+                const data = await response.json();
+
+                if (!Array.isArray(data)) {
+                    throw new Error(
+                        "Réponse API inattendue."
+                    );
+                }
+
+                // Certificates comes from FastAPI.
+                // It counts certificates actually issued
+                // and saved in the database.
+                setUsers(
+                    data.map((user) => ({
+                        ...user,
+                        certificates: user.certificates ?? 0,
+                    }))
+                );
+
+            } catch (error) {
+                if (error.name !== "AbortError") {
+                    setLoadError(
+                        error.message ||
+                        "Impossible de charger les utilisateurs."
+                    );
+                }
+            } finally {
+                if (!controller.signal.aborted) {
+                    setLoading(false);
+                }
+            }
+        };
+
+        loadUsers();
+
+        return () => controller.abort();
+
+    }, [reloadKey]);
+
+    // ==============================
+    // SEND INVITATION
+    // ==============================
+
+    const sendInvitation = async (event) => {
         event.preventDefault();
 
-        const name = form.name.trim();
-        const email = form.email.trim().toLowerCase();
-        const position = form.position.trim();
+        if (inviteSending) return;
 
-        if (!name || !email || !position) return;
+        setInviteError("");
+        setActionSuccess("");
+        setInviteSending(true);
 
-        const emailExists = users.some(
-            (user) =>
-                user.email.toLowerCase() === email &&
-                user.id !== editingId
-        );
+        try {
+            const token =
+                localStorage.getItem("access_token");
 
-        if (emailExists) {
-            alert("This email already exists.");
+            if (!token) {
+                throw new Error(
+                    "Session expirée. Reconnectez-vous comme administrateur."
+                );
+            }
+
+            const response = await fetch(
+                `${API_URL}/admin/invitations`,
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${token}`,
+                    },
+                    body: JSON.stringify({
+                        full_name: inviteForm.full_name.trim(),
+                        email: inviteForm.email.trim(),
+                        professional_position:
+                            inviteForm.professional_position,
+                    }),
+                }
+            );
+
+            if (!response.ok) {
+                throw new Error(
+                    await getApiError(response)
+                );
+            }
+
+            setActionSuccess(
+                `Invitation envoyée à ${inviteForm.email.trim()}. Le compte sera créé après activation.`
+            );
+
+            setShowInviteModal(false);
+
+            setInviteForm({
+                full_name: "",
+                email: "",
+                professional_position: "",
+            });
+
+            setReloadKey((key) => key + 1);
+
+        } catch (error) {
+            setInviteError(
+                error.message ||
+                "Impossible d'envoyer l'invitation."
+            );
+        } finally {
+            setInviteSending(false);
+        }
+    };
+
+    // ==============================
+    // OPEN EDIT USER MODAL
+    // ==============================
+
+    const openEditModal = (user) => {
+        setEditError("");
+        setActionSuccess("");
+
+        setEditForm({
+            full_name: user.name || "",
+            email: user.email || "",
+            professional_position:
+                POSITIONS.find(
+                    ([code]) => code === user.position
+                )?.[0] || "",
+        });
+
+        setEditingUserId(user.id);
+    };
+
+    const closeEditModal = () => {
+        if (editSaving) return;
+
+        setEditingUserId(null);
+        setEditError("");
+    };
+
+    // ==============================
+    // SAVE EDIT USER TO FASTAPI
+    // ==============================
+
+    const saveEditUser = async (event) => {
+        event.preventDefault();
+
+        if (editSaving || editingUserId === null) {
             return;
         }
 
-        const data = {
-            name,
-            email,
-            position,
-            status: form.status,
-        };
+        setEditError("");
+        setActionSuccess("");
+        setEditSaving(true);
 
-        if (editingId !== null) {
-            setUsers((prev) =>
-                prev.map((user) =>
-                    user.id === editingId
-                        ? { ...user, ...data }
+        try {
+            const token =
+                localStorage.getItem("access_token");
+
+            if (!token) {
+                throw new Error(
+                    "Session expirée. Reconnectez-vous comme administrateur."
+                );
+            }
+
+            const payload = {
+                full_name: editForm.full_name.trim(),
+                email: editForm.email.trim().toLowerCase(),
+                professional_position:
+                    editForm.professional_position,
+            };
+
+            if (
+                !payload.full_name ||
+                !payload.email ||
+                !payload.professional_position
+            ) {
+                throw new Error(
+                    "Tous les champs sont obligatoires."
+                );
+            }
+
+            const response = await fetch(
+                `${API_URL}/admin/users/${editingUserId}`,
+                {
+                    method: "PUT",
+                    headers: {
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${token}`,
+                    },
+                    body: JSON.stringify(payload),
+                }
+            );
+
+            if (!response.ok) {
+                if (response.status === 401) {
+                    throw new Error(
+                        "Session expirée. Reconnectez-vous."
+                    );
+                }
+
+                if (response.status === 403) {
+                    throw new Error(
+                        "Accès réservé à l'administrateur."
+                    );
+                }
+
+                throw new Error(
+                    await getApiError(response)
+                );
+            }
+
+            const updatedUser = await response.json();
+
+            setUsers((previousUsers) =>
+                previousUsers.map((user) =>
+                    user.id === editingUserId
+                        ? {
+                            ...user,
+                            name: updatedUser.name,
+                            email: updatedUser.email,
+                            position: updatedUser.position,
+                        }
                         : user
                 )
             );
-        } else {
-            setUsers((prev) => [
-                ...prev,
-                {
-                    ...data,
-                    id: crypto.randomUUID(),
-                    skill: "Beginner",
-                    completedLessons: 0,
-                    totalLessons: 18,
-                    passedExams: 0,
-                    certificates: 0,
-                },
-            ]);
-        }
 
-        setShowModal(false);
-    };
+            setEditingUserId(null);
 
-    const deleteUser = (id) => {
-        if (
-            window.confirm(
-                "Are you sure you want to delete this user?"
-            )
-        ) {
-            setUsers((prev) =>
-                prev.filter((user) => user.id !== id)
+            setEditForm({
+                full_name: "",
+                email: "",
+                professional_position: "",
+            });
+
+            setActionSuccess(
+                "User updated successfully."
             );
 
-            if (selectedUserId === id) {
-                setSelectedUserId(null);
-            }
+            setReloadKey((key) => key + 1);
+
+        } catch (error) {
+            setEditError(
+                error.message ||
+                "Impossible de modifier cet utilisateur."
+            );
+        } finally {
+            setEditSaving(false);
         }
     };
 
-    const updateStatus = (id, status) => {
-        setUsers((prev) =>
-            prev.map((user) =>
-                user.id === id && user.status === "Pending"
-                    ? { ...user, status }
-                    : user
-            )
-        );
+    // ==============================
+    // OPEN DELETE USER MODAL
+    // ==============================
+
+    const openDeleteModal = (user) => {
+        setDeleteError("");
+        setActionSuccess("");
+        setUserToDelete(user);
     };
+
+    const closeDeleteModal = () => {
+        if (deleteLoading) return;
+
+        setUserToDelete(null);
+        setDeleteError("");
+    };
+
+    // ==============================
+    // DELETE USER FROM FASTAPI
+    // ==============================
+
+    const deleteUser = async () => {
+        if (!userToDelete || deleteLoading) return;
+
+        setDeleteLoading(true);
+        setDeleteError("");
+        setActionSuccess("");
+
+        try {
+            const token =
+                localStorage.getItem("access_token");
+
+            if (!token) {
+                throw new Error(
+                    "Session expirée. Reconnectez-vous comme administrateur."
+                );
+            }
+
+            const response = await fetch(
+                `${API_URL}/admin/users/${userToDelete.id}`,
+                {
+                    method: "DELETE",
+                    headers: {
+                        Authorization: `Bearer ${token}`,
+                    },
+                }
+            );
+
+            if (!response.ok) {
+                if (response.status === 401) {
+                    throw new Error(
+                        "Session expirée. Reconnectez-vous."
+                    );
+                }
+
+                if (response.status === 403) {
+                    throw new Error(
+                        "Accès réservé à l'administrateur."
+                    );
+                }
+
+                throw new Error(
+                    await getApiError(response)
+                );
+            }
+
+            const deletedUserId = userToDelete.id;
+
+            // Remove user from table immediately
+            setUsers((previousUsers) =>
+                previousUsers.filter(
+                    (user) => user.id !== deletedUserId
+                )
+            );
+
+            if (selectedUserId === deletedUserId) {
+                setSelectedUserId(null);
+            }
+
+            setUserToDelete(null);
+
+            setActionSuccess(
+                "User deleted permanently."
+            );
+
+            // Refresh data from FastAPI
+            setReloadKey((key) => key + 1);
+
+        } catch (error) {
+            setDeleteError(
+                error.message ||
+                "Impossible de supprimer cet utilisateur."
+            );
+        } finally {
+            setDeleteLoading(false);
+        }
+    };
+
+    // ==============================
+    // RENDER
+    // ==============================
 
     return (
         <div className="w-full min-w-0 space-y-4">
 
             {/* PAGE HEADER */}
             <div className="flex flex-wrap justify-between items-center gap-3">
-                <h1 className="text-2xl font-bold text-slate-900">
+
+                <h1 className="text-3xl font-bold text-slate-900">
                     User Management
                 </h1>
 
                 <button
-                    onClick={openAdd}
-                    className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg"
+                    type="button"
+                    onClick={() => {
+                        setInviteError("");
+                        setShowInviteModal(true);
+                    }}
+                    className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700"
                 >
                     <Plus size={18} />
                     Add User
                 </button>
+
             </div>
+
+            {/* ERROR MESSAGE */}
+            {loadError && (
+                <div
+                    role="alert"
+                    className="bg-red-50 border border-red-200 text-red-700 rounded-lg p-3 flex flex-wrap items-center justify-between gap-2"
+                >
+                    <span>{loadError}</span>
+
+                    <button
+                        type="button"
+                        onClick={() =>
+                            setReloadKey((n) => n + 1)
+                        }
+                        className="underline font-semibold"
+                    >
+                        Retry
+                    </button>
+                </div>
+            )}
+
+            {/* SUCCESS MESSAGE */}
+            {actionSuccess && (
+                <p
+                    role="status"
+                    className="text-sm text-green-700 bg-green-50 border border-green-200 rounded-lg p-3"
+                >
+                    {actionSuccess}
+                </p>
+            )}
 
             {/* MAIN CARD */}
             <div className="w-full min-w-0 bg-white border border-slate-200 rounded-xl shadow-sm p-3 lg:p-4">
@@ -264,67 +629,42 @@ export default function UserManagement() {
                 {/* FILTERS */}
                 <div className="flex flex-wrap justify-between items-center gap-3 mb-4">
 
-                    <div className="flex flex-wrap items-center gap-3">
-                        <h2 className="font-bold text-slate-900">
-                            All Users ({users.length})
-                        </h2>
+                    <h2 className="font-bold text-slate-900">
+                        All Users ({users.length})
+                    </h2>
 
-                        {pendingCount > 0 && (
-                            <span className="bg-amber-100 text-amber-700 text-xs font-semibold px-3 py-1 rounded-full">
-                                {pendingCount} Pending
-                            </span>
-                        )}
-                    </div>
+                    <div className="flex items-center gap-2 border border-slate-200 rounded-lg px-3 py-2">
 
-                    <div className="flex flex-wrap items-center gap-2">
+                        <Search
+                            size={17}
+                            className="text-slate-400 shrink-0"
+                        />
 
-                        <select
-                            aria-label="Filter users by status"
-                            value={statusFilter}
+                        <input
+                            type="text"
+                            placeholder="Search users..."
+                            value={search}
                             onChange={(e) =>
-                                setStatusFilter(e.target.value)
+                                setSearch(e.target.value)
                             }
-                            className="border border-slate-200 rounded-lg px-3 py-2 text-sm bg-white"
-                        >
-                            <option value="All">All statuses</option>
-                            <option value="Pending">Pending</option>
-                            <option value="Active">Active</option>
-                            <option value="Inactive">Inactive</option>
-                            <option value="Rejected">Rejected</option>
-                        </select>
-
-                        <div className="flex items-center gap-2 border border-slate-200 rounded-lg px-3 py-2">
-                            <Search
-                                size={17}
-                                className="text-slate-400 shrink-0"
-                            />
-
-                            <input
-                                type="text"
-                                placeholder="Search users..."
-                                value={search}
-                                onChange={(e) =>
-                                    setSearch(e.target.value)
-                                }
-                                className="outline-none text-sm bg-transparent w-36 lg:w-44"
-                            />
-                        </div>
+                            className="outline-none text-sm bg-transparent w-36 lg:w-44"
+                        />
 
                     </div>
                 </div>
 
-                {/* TABLE - NO HORIZONTAL SCROLL */}
-                <div className="w-full min-w-0">
-                    <table className="w-full table-fixed text-xs lg:text-sm text-left">
+                {/* USERS TABLE */}
+                <div className="w-full min-w-0 overflow-x-auto">
+
+                    <table className="w-full table-fixed text-sm text-left">
 
                         <colgroup>
+                            <col style={{ width: "17%" }} />
+                            <col style={{ width: "26%" }} />
+                            <col style={{ width: "18%" }} />
                             <col style={{ width: "13%" }} />
-                            <col style={{ width: "19%" }} />
                             <col style={{ width: "17%" }} />
                             <col style={{ width: "9%" }} />
-                            <col style={{ width: "13%" }} />
-                            <col style={{ width: "15%" }} />
-                            <col style={{ width: "14%" }} />
                         </colgroup>
 
                         <thead className="bg-slate-50 text-slate-600">
@@ -333,14 +673,13 @@ export default function UserManagement() {
                                     "Name",
                                     "Email",
                                     "Professional Position",
-                                    "Status",
                                     "Learning Level",
                                     "Training Progress",
                                     "Actions",
                                 ].map((heading) => (
                                     <th
                                         key={heading}
-                                        className="px-1.5 lg:px-2 py-3 font-semibold whitespace-normal break-words"
+                                        className="px-1 py-3 font-semibold whitespace-normal break-words"
                                     >
                                         {heading}
                                     </th>
@@ -349,154 +688,481 @@ export default function UserManagement() {
                         </thead>
 
                         <tbody>
-                            {filteredUsers.map((user) => {
-                                const progress = getProgress(user);
+                            {!loading &&
+                                !loadError &&
+                                filteredUsers.map((user) => {
 
-                                return (
-                                    <tr
-                                        key={user.id}
-                                        className="border-t border-slate-100 hover:bg-slate-50"
-                                    >
+                                    const progress = getProgress(user);
 
-                                        {/* NAME */}
-                                        <td className="px-1.5 lg:px-2 py-4 font-medium break-words">
-                                            {user.name}
-                                        </td>
+                                    return (
+                                        <tr
+                                            key={user.id}
+                                            className="border-t border-slate-100 hover:bg-slate-50"
+                                        >
 
-                                        {/* EMAIL */}
-                                        <td className="px-1.5 lg:px-2 py-4 text-slate-500 break-all">
-                                            {user.email}
-                                        </td>
+                                            {/* NAME */}
+                                            <td className="px-1 py-4 font-medium break-words">
+                                                {user.name}
+                                            </td>
 
-                                        {/* POSITION */}
-                                        <td className="px-1.5 lg:px-2 py-4 break-words">
-                                            {user.position}
-                                        </td>
+                                            {/* EMAIL */}
+                                            <td className="px-1 py-4 text-slate-500 text-sm break-all">
+                                                {user.email}
+                                            </td>
 
-                                        {/* STATUS */}
-                                        <td className="px-1.5 lg:px-2 py-4 break-words">
-                                            <span
-                                                className={
-                                                    statusColor[user.status] ||
-                                                    "text-slate-600"
-                                                }
-                                            >
-                                                {user.status}
-                                            </span>
-                                        </td>
+                                            {/* POSITION */}
+                                            <td className="px-1 py-4 break-words">
+                                                {getPositionLabel(user.position)}
+                                            </td>
 
-                                        {/* LEVEL */}
-                                        <td className="px-1.5 lg:px-2 py-4">
-                                            <span
-                                                className={`inline-block max-w-full px-2 py-1 rounded-lg text-xs font-medium break-words ${skillColor[user.skill] ||
-                                                    skillColor["Not Evaluated"]
-                                                    }`}
-                                            >
-                                                {user.skill}
-                                            </span>
-                                        </td>
-
-                                        {/* TRAINING PROGRESS */}
-                                        <td className="px-1.5 lg:px-2 py-4">
-                                            <div className="w-full">
-                                                <span className="text-xs text-slate-600">
-                                                    {progress}%
+                                            {/* LEVEL */}
+                                            <td className="px-1 py-4">
+                                                <span
+                                                    className={`inline-block max-w-full px-2 py-1 rounded-lg text-xs font-medium break-words ${skillColor[user.skill] ||
+                                                        skillColor["Not Evaluated"]
+                                                        }`}
+                                                >
+                                                    {user.skill}
                                                 </span>
+                                            </td>
 
-                                                <div className="w-full bg-slate-200 rounded-full h-2 mt-1">
-                                                    <div
-                                                        className="bg-blue-600 h-2 rounded-full"
-                                                        style={{
-                                                            width: `${progress}%`,
-                                                        }}
-                                                    />
+                                            {/* TRAINING PROGRESS */}
+                                            <td className="px-1 py-4">
+                                                <div className="w-full">
+                                                    <span className="text-xs text-slate-600">
+                                                        {progress}%
+                                                    </span>
+
+                                                    <div className="w-full bg-slate-200 rounded-full h-2 mt-1">
+                                                        <div
+                                                            className="bg-blue-600 h-2 rounded-full"
+                                                            style={{
+                                                                width: `${progress}%`,
+                                                            }}
+                                                        />
+                                                    </div>
                                                 </div>
-                                            </div>
-                                        </td>
+                                            </td>
 
-                                        {/* ACTIONS */}
-                                        <td className="px-1.5 lg:px-2 py-4">
-                                            <div className="flex flex-wrap items-center gap-1.5 lg:gap-2">
+                                            {/* ACTIONS */}
+                                            <td className="px-1 py-4">
+                                                <div className="flex flex-nowrap items-center gap-1">
 
-                                                {user.status === "Pending" && (
-                                                    <>
-                                                        <button
-                                                            onClick={() =>
-                                                                updateStatus(user.id, "Active")
-                                                            }
-                                                            title="Approve registration"
-                                                            aria-label={`Approve ${user.name}`}
-                                                            className="text-green-600"
-                                                        >
-                                                            <Check size={17} />
-                                                        </button>
+                                                    {/* VIEW DETAILS */}
+                                                    <button
+                                                        type="button"
+                                                        onClick={() =>
+                                                            setSelectedUserId(user.id)
+                                                        }
+                                                        title="View Details"
+                                                        aria-label={`View details of ${user.name}`}
+                                                        className="text-indigo-600 hover:text-indigo-800"
+                                                    >
+                                                        <Eye size={17} />
+                                                    </button>
 
-                                                        <button
-                                                            onClick={() =>
-                                                                updateStatus(user.id, "Rejected")
-                                                            }
-                                                            title="Reject registration"
-                                                            aria-label={`Reject ${user.name}`}
-                                                            className="text-orange-600"
-                                                        >
-                                                            <Ban size={17} />
-                                                        </button>
-                                                    </>
-                                                )}
+                                                    {/* EDIT USER */}
+                                                    <button
+                                                        type="button"
+                                                        onClick={() =>
+                                                            openEditModal(user)
+                                                        }
+                                                        title="Edit User"
+                                                        aria-label={`Edit ${user.name}`}
+                                                        className="text-blue-600 hover:text-blue-800 shrink-0"
+                                                    >
+                                                        <Pencil size={17} />
+                                                    </button>
 
-                                                <button
-                                                    onClick={() =>
-                                                        setSelectedUserId(user.id)
-                                                    }
-                                                    title="View Details"
-                                                    aria-label={`View details of ${user.name}`}
-                                                    className="text-indigo-600"
-                                                >
-                                                    <Eye size={17} />
-                                                </button>
+                                                    {/* DELETE USER */}
+                                                    <button
+                                                        type="button"
+                                                        onClick={() =>
+                                                            openDeleteModal(user)
+                                                        }
+                                                        title="Delete User"
+                                                        aria-label={`Delete ${user.name}`}
+                                                        className="text-red-500 hover:text-red-700 shrink-0"
+                                                    >
+                                                        <Trash2 size={17} />
+                                                    </button>
 
-                                                <button
-                                                    onClick={() => openEdit(user)}
-                                                    title="Edit User"
-                                                    aria-label={`Edit ${user.name}`}
-                                                    className="text-blue-600"
-                                                >
-                                                    <Pencil size={17} />
-                                                </button>
+                                                </div>
+                                            </td>
 
-                                                <button
-                                                    onClick={() => deleteUser(user.id)}
-                                                    title="Delete User"
-                                                    aria-label={`Delete ${user.name}`}
-                                                    className="text-red-500"
-                                                >
-                                                    <Trash2 size={17} />
-                                                </button>
+                                        </tr>
+                                    );
+                                })}
 
-                                            </div>
-                                        </td>
-                                    </tr>
-                                );
-                            })}
-
-                            {filteredUsers.length === 0 && (
+                            {loading && (
                                 <tr>
                                     <td
-                                        colSpan={7}
+                                        colSpan={6}
                                         className="text-center py-8 text-slate-500"
                                     >
-                                        No users found.
+                                        Loading users...
                                     </td>
                                 </tr>
                             )}
+
+                            {!loading &&
+                                !loadError &&
+                                filteredUsers.length === 0 && (
+                                    <tr>
+                                        <td
+                                            colSpan={6}
+                                            className="text-center py-8 text-slate-500"
+                                        >
+                                            No users found.
+                                        </td>
+                                    </tr>
+                                )}
                         </tbody>
+
                     </table>
                 </div>
             </div>
 
-            {/* VIEW DETAILS MODAL */}
+            {/* ==============================
+                ADD USER / INVITATION MODAL
+               ============================== */}
+
+            {showInviteModal && (
+                <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
+
+                    <div
+                        className="bg-white rounded-xl shadow-xl p-6 w-full max-w-lg max-h-[90vh] overflow-y-auto"
+                        role="dialog"
+                        aria-modal="true"
+                        aria-label="Invite a User"
+                    >
+
+                        <div className="flex justify-between items-center mb-5">
+
+                            <h2 className="text-xl font-bold text-slate-900">
+                                Invite a User
+                            </h2>
+
+                            <button
+                                type="button"
+                                disabled={inviteSending}
+                                onClick={() =>
+                                    setShowInviteModal(false)
+                                }
+                                aria-label="Close invitation form"
+                            >
+                                <X size={22} />
+                            </button>
+
+                        </div>
+
+                        <p className="text-sm text-slate-500 mb-4">
+                            An activation link will be sent by email.
+                            The account is created after activation.
+                        </p>
+
+                        <form
+                            onSubmit={sendInvitation}
+                            className="space-y-4"
+                        >
+
+                            <div>
+                                <label
+                                    htmlFor="invite-name"
+                                    className="block text-sm font-semibold mb-1"
+                                >
+                                    Full Name
+                                </label>
+
+                                <input
+                                    id="invite-name"
+                                    type="text"
+                                    required
+                                    maxLength={150}
+                                    value={inviteForm.full_name}
+                                    onChange={(e) =>
+                                        setInviteForm((prev) => ({
+                                            ...prev,
+                                            full_name: e.target.value,
+                                        }))
+                                    }
+                                    className="w-full border border-slate-300 rounded-lg px-3 py-2"
+                                    placeholder="Full name"
+                                />
+                            </div>
+
+                            <div>
+                                <label
+                                    htmlFor="invite-email"
+                                    className="block text-sm font-semibold mb-1"
+                                >
+                                    Email Address
+                                </label>
+
+                                <input
+                                    id="invite-email"
+                                    type="email"
+                                    required
+                                    value={inviteForm.email}
+                                    onChange={(e) =>
+                                        setInviteForm((prev) => ({
+                                            ...prev,
+                                            email: e.target.value,
+                                        }))
+                                    }
+                                    className="w-full border border-slate-300 rounded-lg px-3 py-2"
+                                    placeholder="name@example.com"
+                                />
+                            </div>
+
+                            <div>
+                                <label
+                                    htmlFor="invite-position"
+                                    className="block text-sm font-semibold mb-1"
+                                >
+                                    Professional Position
+                                </label>
+
+                                <select
+                                    id="invite-position"
+                                    required
+                                    value={inviteForm.professional_position}
+                                    onChange={(e) =>
+                                        setInviteForm((prev) => ({
+                                            ...prev,
+                                            professional_position:
+                                                e.target.value,
+                                        }))
+                                    }
+                                    className="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white"
+                                >
+                                    <option value="">
+                                        Select a position
+                                    </option>
+
+                                    {POSITIONS.map(([value, label]) => (
+                                        <option key={value} value={value}>
+                                            {label}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+
+                            {inviteError && (
+                                <p
+                                    role="alert"
+                                    className="text-sm text-red-700 bg-red-50 rounded-lg p-3"
+                                >
+                                    {inviteError}
+                                </p>
+                            )}
+
+                            <div className="flex justify-end gap-3 pt-2">
+
+                                <button
+                                    type="button"
+                                    disabled={inviteSending}
+                                    onClick={() =>
+                                        setShowInviteModal(false)
+                                    }
+                                    className="px-4 py-2 border rounded-lg"
+                                >
+                                    Cancel
+                                </button>
+
+                                <button
+                                    type="submit"
+                                    disabled={inviteSending}
+                                    className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
+                                >
+                                    {inviteSending
+                                        ? "Sending..."
+                                        : "Send Invitation"}
+                                </button>
+
+                            </div>
+
+                        </form>
+                    </div>
+                </div>
+            )}
+
+            {/* ==============================
+                EDIT USER MODAL
+               ============================== */}
+
+            {editingUserId !== null && (
+                <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
+
+                    <div
+                        className="bg-white rounded-xl shadow-xl p-6 w-full max-w-lg max-h-[90vh] overflow-y-auto"
+                        role="dialog"
+                        aria-modal="true"
+                        aria-label="Edit User"
+                    >
+
+                        <div className="flex justify-between items-center mb-5">
+
+                            <h2 className="text-xl font-bold text-slate-900">
+                                Edit User
+                            </h2>
+
+                            <button
+                                type="button"
+                                disabled={editSaving}
+                                onClick={closeEditModal}
+                                aria-label="Close edit form"
+                            >
+                                <X size={22} />
+                            </button>
+
+                        </div>
+
+                        <p className="text-sm text-slate-500 mb-5">
+                            Update user information. Training
+                            progress and exam results will not
+                            be changed.
+                        </p>
+
+                        <form
+                            onSubmit={saveEditUser}
+                            className="space-y-4"
+                        >
+
+                            {/* FULL NAME */}
+                            <div>
+                                <label
+                                    htmlFor="edit-name"
+                                    className="block text-sm font-semibold mb-1"
+                                >
+                                    Full Name
+                                </label>
+
+                                <input
+                                    id="edit-name"
+                                    type="text"
+                                    required
+                                    maxLength={150}
+                                    value={editForm.full_name}
+                                    disabled={editSaving}
+                                    onChange={(e) =>
+                                        setEditForm((prev) => ({
+                                            ...prev,
+                                            full_name: e.target.value,
+                                        }))
+                                    }
+                                    className="w-full border border-slate-300 rounded-lg px-3 py-2"
+                                    placeholder="Full name"
+                                />
+                            </div>
+
+                            {/* EMAIL */}
+                            <div>
+                                <label
+                                    htmlFor="edit-email"
+                                    className="block text-sm font-semibold mb-1"
+                                >
+                                    Email Address
+                                </label>
+
+                                <input
+                                    id="edit-email"
+                                    type="email"
+                                    required
+                                    value={editForm.email}
+                                    disabled={editSaving}
+                                    onChange={(e) =>
+                                        setEditForm((prev) => ({
+                                            ...prev,
+                                            email: e.target.value,
+                                        }))
+                                    }
+                                    className="w-full border border-slate-300 rounded-lg px-3 py-2"
+                                    placeholder="name@example.com"
+                                />
+                            </div>
+
+                            {/* PROFESSIONAL POSITION */}
+                            <div>
+                                <label
+                                    htmlFor="edit-position"
+                                    className="block text-sm font-semibold mb-1"
+                                >
+                                    Professional Position
+                                </label>
+
+                                <select
+                                    id="edit-position"
+                                    required
+                                    disabled={editSaving}
+                                    value={editForm.professional_position}
+                                    onChange={(e) =>
+                                        setEditForm((prev) => ({
+                                            ...prev,
+                                            professional_position:
+                                                e.target.value,
+                                        }))
+                                    }
+                                    className="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white"
+                                >
+                                    <option value="">
+                                        Select a position
+                                    </option>
+
+                                    {POSITIONS.map(([value, label]) => (
+                                        <option key={value} value={value}>
+                                            {label}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+
+                            {/* ERROR */}
+                            {editError && (
+                                <p
+                                    role="alert"
+                                    className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg p-3"
+                                >
+                                    {editError}
+                                </p>
+                            )}
+
+                            {/* BUTTONS */}
+                            <div className="flex justify-end gap-3 pt-3">
+
+                                <button
+                                    type="button"
+                                    disabled={editSaving}
+                                    onClick={closeEditModal}
+                                    className="px-4 py-2 border border-slate-300 rounded-lg hover:bg-slate-50 disabled:opacity-50"
+                                >
+                                    Cancel
+                                </button>
+
+                                <button
+                                    type="submit"
+                                    disabled={editSaving}
+                                    className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
+                                >
+                                    {editSaving
+                                        ? "Saving..."
+                                        : "Save Changes"}
+                                </button>
+
+                            </div>
+
+                        </form>
+                    </div>
+                </div>
+            )}
+
+            {/* ==============================
+                VIEW DETAILS MODAL
+               ============================== */}
+
             {selectedUser && (
                 <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
+
                     <div
                         className="bg-white rounded-xl shadow-xl p-6 w-full max-w-lg max-h-[90vh] overflow-y-auto"
                         role="dialog"
@@ -505,11 +1171,13 @@ export default function UserManagement() {
                     >
 
                         <div className="flex justify-between items-center mb-5">
+
                             <h2 className="text-xl font-bold text-slate-900">
                                 User Details
                             </h2>
 
                             <button
+                                type="button"
                                 onClick={() =>
                                     setSelectedUserId(null)
                                 }
@@ -517,11 +1185,14 @@ export default function UserManagement() {
                             >
                                 <X size={22} />
                             </button>
+
                         </div>
 
                         <div className="space-y-4">
 
+                            {/* USER INFORMATION */}
                             <div className="bg-slate-50 p-4 rounded-lg">
+
                                 <h3 className="font-bold text-lg">
                                     {selectedUser.name}
                                 </h3>
@@ -531,41 +1202,54 @@ export default function UserManagement() {
                                 </p>
 
                                 <p className="text-sm mt-2">
-                                    Professional Position: {selectedUser.position}
-                                </p>
-
-                                <p className="text-sm">
-                                    Status: {selectedUser.status}
+                                    Professional Position:{" "}
+                                    {getPositionLabel(selectedUser.position)}
                                 </p>
 
                                 <p className="text-sm">
                                     Learning Level: {selectedUser.skill}
                                 </p>
+
                             </div>
 
+                            {/* TRAINING PROGRESS */}
                             <div>
+
                                 <h3 className="font-semibold mb-2">
                                     Training Progress
                                 </h3>
 
                                 <div className="flex justify-between text-sm mb-2">
-                                    <span>Overall Progress</span>
-                                    <span>{getProgress(selectedUser)}%</span>
+
+                                    <span>
+                                        Current Level Progress
+                                    </span>
+
+                                    <span>
+                                        {getProgress(selectedUser)}%
+                                    </span>
+
                                 </div>
 
                                 <div className="w-full bg-slate-200 rounded-full h-3">
+
                                     <div
                                         className="bg-blue-600 h-3 rounded-full"
                                         style={{
                                             width: `${getProgress(selectedUser)}%`,
                                         }}
                                     />
+
                                 </div>
+
                             </div>
 
+                            {/* STATISTICS */}
                             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
 
+                                {/* LESSONS */}
                                 <div className="bg-blue-50 rounded-lg p-3 text-center">
+
                                     <BookOpen
                                         className="mx-auto text-blue-600 mb-2"
                                         size={22}
@@ -579,9 +1263,12 @@ export default function UserManagement() {
                                     <p className="text-xs text-slate-600">
                                         Lessons Completed
                                     </p>
+
                                 </div>
 
+                                {/* EXAMS */}
                                 <div className="bg-green-50 rounded-lg p-3 text-center">
+
                                     <ClipboardCheck
                                         className="mx-auto text-green-600 mb-2"
                                         size={22}
@@ -594,28 +1281,34 @@ export default function UserManagement() {
                                     <p className="text-xs text-slate-600">
                                         Exams Passed
                                     </p>
+
                                 </div>
 
+                                {/* CERTIFICATES */}
                                 <div className="bg-amber-50 rounded-lg p-3 text-center">
+
                                     <Award
                                         className="mx-auto text-amber-600 mb-2"
                                         size={22}
                                     />
 
                                     <p className="text-xl font-bold">
-                                        {selectedUser.certificates}
+                                        {selectedUser.certificates ?? "—"}
                                     </p>
 
                                     <p className="text-xs text-slate-600">
                                         Certificates
                                     </p>
+
                                 </div>
 
                             </div>
                         </div>
 
                         <div className="flex justify-end mt-6">
+
                             <button
+                                type="button"
                                 onClick={() =>
                                     setSelectedUserId(null)
                                 }
@@ -623,131 +1316,133 @@ export default function UserManagement() {
                             >
                                 Close
                             </button>
+
                         </div>
 
                     </div>
                 </div>
             )}
 
-            {/* ADD / EDIT MODAL */}
-            {showModal && (
+            {/* ==============================
+                DELETE USER CONFIRMATION MODAL
+               ============================== */}
+
+            {userToDelete && (
                 <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
+
                     <div
                         className="bg-white rounded-xl shadow-xl p-6 w-full max-w-md max-h-[90vh] overflow-y-auto"
-                        role="dialog"
+                        role="alertdialog"
                         aria-modal="true"
-                        aria-label={
-                            editingId !== null
-                                ? "Edit User"
-                                : "Add New User"
-                        }
+                        aria-labelledby="delete-user-title"
+                        aria-describedby="delete-user-description"
                     >
 
-                        <div className="flex justify-between items-center mb-5">
-                            <h2 className="text-xl font-bold">
-                                {editingId !== null
-                                    ? "Edit User"
-                                    : "Add New User"}
-                            </h2>
+                        {/* HEADER */}
+                        <div className="flex justify-between items-center mb-4">
+
+                            <div className="flex items-center gap-3">
+
+                                <div className="bg-red-100 p-3 rounded-full">
+                                    <Trash2
+                                        size={22}
+                                        className="text-red-600"
+                                    />
+                                </div>
+
+                                <h2
+                                    id="delete-user-title"
+                                    className="text-xl font-bold text-slate-900"
+                                >
+                                    Delete User
+                                </h2>
+
+                            </div>
 
                             <button
-                                onClick={() => setShowModal(false)}
-                                aria-label="Close"
+                                type="button"
+                                disabled={deleteLoading}
+                                onClick={closeDeleteModal}
+                                aria-label="Close delete confirmation"
+                                className="text-slate-500 hover:text-slate-700 disabled:opacity-50"
                             >
                                 <X size={22} />
                             </button>
+
                         </div>
 
-                        <form onSubmit={saveUser} className="space-y-4">
+                        {/* CONFIRMATION TEXT */}
+                        <p
+                            id="delete-user-description"
+                            className="text-sm text-slate-600 mb-4"
+                        >
+                            Are you sure you want to permanently
+                            delete this user?
+                        </p>
 
-                            {[
-                                {
-                                    key: "name",
-                                    label: "Full Name",
-                                    type: "text",
-                                },
-                                {
-                                    key: "email",
-                                    label: "Email",
-                                    type: "email",
-                                },
-                                {
-                                    key: "position",
-                                    label: "Professional Position",
-                                    type: "text",
-                                },
-                            ].map((field) => (
-                                <div key={field.key}>
-                                    <label
-                                        htmlFor={`user-${field.key}`}
-                                        className="block text-sm font-medium mb-1"
-                                    >
-                                        {field.label}
-                                    </label>
+                        {/* USER INFORMATION */}
+                        <div className="bg-slate-50 border border-slate-200 rounded-lg p-4 mb-4">
 
-                                    <input
-                                        id={`user-${field.key}`}
-                                        required
-                                        type={field.type}
-                                        value={form[field.key]}
-                                        onChange={(e) =>
-                                            setForm({
-                                                ...form,
-                                                [field.key]: e.target.value,
-                                            })
-                                        }
-                                        className="w-full border border-slate-300 rounded-lg p-2 outline-blue-500"
-                                    />
-                                </div>
-                            ))}
+                            <p className="font-semibold text-slate-900">
+                                {userToDelete.name}
+                            </p>
 
-                            <div>
-                                <label
-                                    htmlFor="user-status"
-                                    className="block text-sm font-medium mb-1"
-                                >
-                                    Status
-                                </label>
+                            <p className="text-sm text-slate-500 break-all">
+                                {userToDelete.email}
+                            </p>
 
-                                <select
-                                    id="user-status"
-                                    value={form.status}
-                                    onChange={(e) =>
-                                        setForm({
-                                            ...form,
-                                            status: e.target.value,
-                                        })
-                                    }
-                                    className="w-full border border-slate-300 rounded-lg p-2"
-                                >
-                                    <option value="Active">Active</option>
-                                    <option value="Inactive">Inactive</option>
-                                    <option value="Pending">Pending</option>
-                                    <option value="Rejected">Rejected</option>
-                                </select>
-                            </div>
+                        </div>
 
-                            <div className="flex justify-end gap-3 pt-2">
+                        {/* WARNING */}
+                        <div className="bg-red-50 border border-red-200 rounded-lg p-3 mb-4">
 
-                                <button
-                                    type="button"
-                                    onClick={() => setShowModal(false)}
-                                    className="px-4 py-2 border rounded-lg"
-                                >
-                                    Cancel
-                                </button>
+                            <p className="text-sm font-semibold text-red-700 mb-1">
+                                Warning: This action cannot be undone.
+                            </p>
 
-                                <button
-                                    type="submit"
-                                    className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
-                                >
-                                    {editingId !== null
-                                        ? "Save Changes"
-                                        : "Add User"}
-                                </button>
+                            <p className="text-sm text-red-700">
+                                The user's account, training progress,
+                                exam results, and certificates will
+                                be permanently deleted.
+                            </p>
 
-                            </div>
-                        </form>
+                        </div>
+
+                        {/* DELETE ERROR */}
+                        {deleteError && (
+                            <p
+                                role="alert"
+                                className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg p-3 mb-4"
+                            >
+                                {deleteError}
+                            </p>
+                        )}
+
+                        {/* BUTTONS */}
+                        <div className="flex justify-end gap-3">
+
+                            <button
+                                type="button"
+                                disabled={deleteLoading}
+                                onClick={closeDeleteModal}
+                                className="px-4 py-2 border border-slate-300 rounded-lg hover:bg-slate-50 disabled:opacity-50"
+                            >
+                                Cancel
+                            </button>
+
+                            <button
+                                type="button"
+                                disabled={deleteLoading}
+                                onClick={deleteUser}
+                                className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-50"
+                            >
+                                {deleteLoading
+                                    ? "Deleting..."
+                                    : "Delete Permanently"}
+                            </button>
+
+                        </div>
+
                     </div>
                 </div>
             )}

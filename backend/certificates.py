@@ -657,14 +657,27 @@ def download_certificate(
     cert = db.scalar(
         select(Certificate).where(
             Certificate.code == code,
-            Certificate.user_id == user.id,
         )
     )
+
+    if cert and cert.user_id != user.id and user.role != "admin":
+        raise HTTPException(
+            status_code=403,
+            detail="Access denied",
+        )
 
     if not cert:
         raise HTTPException(
             status_code=404,
             detail="Certificate not found",
+        )
+
+    recipient = db.get(User, cert.user_id)
+
+    if not recipient:
+        raise HTTPException(
+            status_code=404,
+            detail="Certificate owner not found",
         )
 
     attempt = db.get(
@@ -864,7 +877,7 @@ def download_certificate(
 
     draw_centered_fit(
         pdf,
-        user.full_name,
+        recipient.full_name,
         height - 301,
         max_width=width - 165,
         preferred_size=32,

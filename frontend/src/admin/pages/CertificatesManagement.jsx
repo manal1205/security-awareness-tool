@@ -1,70 +1,164 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
     Award,
     Search,
     Eye,
     Download,
     ShieldCheck,
-    X,
-    CheckCircle2,
-    FileText,
 } from "lucide-react";
 
-// Données fictives en attendant le backend
-const certificatesData = [
-    {
-        id: "CERT-2026-001",
-        name: "User 001",
-        email: "user001@example.com",
-        level: "Beginner",
-        issueDate: "2026-10-20",
-        status: "Issued",
-    },
-    {
-        id: "CERT-2026-002",
-        name: "User 003",
-        email: "user003@example.com",
-        level: "Advanced",
-        issueDate: "2026-10-22",
-        status: "Issued",
-    },
-    {
-        id: "CERT-2026-003",
-        name: "User 006",
-        email: "user006@example.com",
-        level: "Intermediate",
-        issueDate: "2026-10-25",
-        status: "Issued",
-    },
-];
+const API_BASE = "http://127.0.0.1:8000";
+
+// Même méthode d'authentification que Exams Management
+function getAdminToken() {
+    for (const storage of [localStorage, sessionStorage]) {
+        for (const key of [
+            "access_token",
+            "token",
+            "adminToken",
+            "authToken",
+        ]) {
+            const value = storage.getItem(key);
+            if (value) return value;
+        }
+    }
+    return "";
+}
+
+function formatLevel(level) {
+    if (!level) return "";
+    return level.charAt(0).toUpperCase() + level.slice(1);
+}
 
 export default function CertificatesManagement() {
+    const [certificatesData, setCertificatesData] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState("");
+
     const [search, setSearch] = useState("");
     const [levelFilter, setLevelFilter] = useState("All");
-    const [selectedCertificate, setSelectedCertificate] =
-        useState(null);
 
-    // Recherche et filtrage
-    const filteredCertificates = certificatesData.filter((cert) => {
-        const query = search.toLowerCase();
+    // ==========================================
+    // LOAD REAL CERTIFICATES FROM BACKEND
+    // ==========================================
 
-        const matchesSearch =
-            cert.name.toLowerCase().includes(query) ||
-            cert.email.toLowerCase().includes(query) ||
-            cert.id.toLowerCase().includes(query);
+    useEffect(() => {
+        let mounted = true;
 
-        const matchesLevel =
-            levelFilter === "All" || cert.level === levelFilter;
+        async function loadCertificates() {
+            setLoading(true);
+            setError("");
 
-        return matchesSearch && matchesLevel;
-    });
+            try {
+                const token = getAdminToken();
+
+                if (!token) {
+                    throw new Error(
+                        "Admin token not found. Please log in again."
+                    );
+                }
+
+                const response = await fetch(
+                    `${API_BASE}/admin/certificates`,
+                    {
+                        headers: {
+                            Authorization: `Bearer ${token}`,
+                        },
+                    }
+                );
+
+                if (!response.ok) {
+                    let detail = "";
+
+                    try {
+                        const body = await response.json();
+                        detail = body.detail || "";
+                    } catch {
+                        // No JSON error response
+                    }
+
+                    throw new Error(
+                        response.status === 401
+                            ? "Session expired. Please log in again."
+                            : response.status === 403
+                                ? "Administrator access required."
+                                : detail ||
+                                `Failed to load certificates (${response.status}).`
+                    );
+                }
+
+                const data = await response.json();
+
+                if (!Array.isArray(data)) {
+                    throw new Error(
+                        "Invalid certificates response."
+                    );
+                }
+
+                const formattedCertificates = data.map(
+                    (cert) => ({
+                        id: cert.code,
+                        name: cert.name,
+                        email: cert.email,
+                        level: formatLevel(cert.level),
+                        issueDate: cert.issuedAt
+                            ? cert.issuedAt.slice(0, 10)
+                            : "",
+                    })
+                );
+
+                if (mounted) {
+                    setCertificatesData(formattedCertificates);
+                }
+            } catch (err) {
+                if (mounted) {
+                    setError(err.message);
+                }
+            } finally {
+                if (mounted) {
+                    setLoading(false);
+                }
+            }
+        }
+
+        loadCertificates();
+
+        return () => {
+            mounted = false;
+        };
+    }, []);
+
+    // ==========================================
+    // SEARCH AND FILTER
+    // ==========================================
+
+    const filteredCertificates = certificatesData.filter(
+        (cert) => {
+            const query = search.trim().toLowerCase();
+
+            const matchesSearch =
+                cert.name.toLowerCase().includes(query) ||
+                cert.email.toLowerCase().includes(query) ||
+                cert.id.toLowerCase().includes(query);
+
+            const matchesLevel =
+                levelFilter === "All" ||
+                cert.level === levelFilter;
+
+            return matchesSearch && matchesLevel;
+        }
+    );
+
+    // ==========================================
+    // REAL STATISTICS
+    // ==========================================
 
     const countLevel = (level) =>
-        certificatesData.filter((cert) => cert.level === level)
-            .length;
+        certificatesData.filter(
+            (cert) => cert.level === level
+        ).length;
 
-    // Cartes statistiques
     const stats = [
         {
             title: "Total Certificates",
@@ -92,195 +186,110 @@ export default function CertificatesManagement() {
         },
     ];
 
-    // Impression / enregistrement PDF du certificat
-    const downloadCertificate = (cert) => {
-        const escapeHTML = (value) =>
-            String(value).replace(/[&<>"']/g, (char) => ({
-                "&": "&amp;",
-                "<": "&lt;",
-                ">": "&gt;",
-                '"': "&quot;",
-                "'": "&#39;",
-            })[char]);
+    // ==========================================
+    // REAL PDF: VIEW AND DOWNLOAD
+    // ==========================================
 
-        const html = `
-      <!DOCTYPE html>
-      <html lang="en">
-        <head>
-          <meta charset="UTF-8" />
-          <title>Certificate ${escapeHTML(cert.id)}</title>
-
-          <style>
-            @page {
-              size: A4 landscape;
-              margin: 0;
-            }
-
-            * {
-              box-sizing: border-box;
-            }
-
-            html,
-            body {
-              margin: 0;
-              padding: 0;
-              width: 100%;
-              height: 100%;
-              font-family: Arial, sans-serif;
-              color: #0f172a;
-            }
-
-            .page {
-              width: 297mm;
-              height: 210mm;
-              padding: 15mm;
-              display: flex;
-              align-items: center;
-              justify-content: center;
-            }
-
-            .certificate {
-              width: 100%;
-              height: 100%;
-              border: 5px double #2563eb;
-              padding: 10mm;
-              display: flex;
-              flex-direction: column;
-              align-items: center;
-              justify-content: center;
-              gap: 5mm;
-              text-align: center;
-            }
-
-            h1,
-            h2,
-            p {
-              margin: 0;
-            }
-
-            .brand {
-              color: #2563eb;
-              font-size: 30px;
-              font-weight: bold;
-            }
-
-            .heading {
-              font-size: 25px;
-              font-weight: bold;
-            }
-
-            .recipient {
-              font-size: 32px;
-              font-weight: bold;
-              color: #1d4ed8;
-            }
-
-            .level {
-              font-size: 23px;
-              font-weight: bold;
-            }
-
-            p {
-              font-size: 16px;
-            }
-
-            .certificate-id {
-              font-size: 13px;
-              margin-top: 5mm;
-            }
-
-            @media print {
-              html,
-              body {
-                width: 297mm;
-                height: 210mm;
-                overflow: hidden;
-              }
-
-              .page {
-                break-after: avoid;
-                page-break-after: avoid;
-              }
-
-              .certificate {
-                print-color-adjust: exact;
-                -webkit-print-color-adjust: exact;
-              }
-            }
-          </style>
-        </head>
-
-        <body>
-          <div class="page">
-            <div class="certificate">
-
-              <h1 class="brand">
-                Security Awareness Tool
-              </h1>
-
-              <h2 class="heading">
-                Certificate of Achievement
-              </h2>
-
-              <p>
-                This certificate is awarded to
-              </p>
-
-              <h2 class="recipient">
-                ${escapeHTML(cert.name)}
-              </h2>
-
-              <p>
-                For successfully completing the
-              </p>
-
-              <h2 class="level">
-                ${escapeHTML(cert.level)}
-                Security Awareness Level
-              </h2>
-
-              <p>
-                Issued on: ${escapeHTML(cert.issueDate)}
-              </p>
-
-              <p class="certificate-id">
-                Certificate ID: ${escapeHTML(cert.id)}
-              </p>
-
-            </div>
-          </div>
-        </body>
-      </html>
-    `;
-
-        const printWindow = window.open("", "_blank");
-
-        if (!printWindow) {
-            alert(
-                "Please allow pop-ups to print the certificate."
-            );
-            return;
+    const fetchCertificatePDF = async (cert) => {
+        const token = getAdminToken();
+        if (!token) {
+            throw new Error("Admin token not found. Please log in again.");
         }
 
-        printWindow.document.open();
-        printWindow.document.write(html);
-        printWindow.document.close();
+        const response = await fetch(
+            `${API_BASE}/certificates/${encodeURIComponent(cert.id)}/pdf`,
+            { headers: { Authorization: `Bearer ${token}` } }
+        );
 
-        printWindow.onload = () => {
-            printWindow.focus();
-            printWindow.print();
-        };
+        if (!response.ok) {
+            let detail = "";
+            try {
+                const body = await response.json();
+                detail = typeof body.detail === "string" ? body.detail : "";
+            } catch {
+                // Server did not return JSON.
+            }
+            throw new Error(
+                response.status === 401
+                    ? "Session expired. Please log in again."
+                    : response.status === 403
+                        ? "Access denied. Verify the backend admin PDF permission."
+                        : response.status === 404
+                            ? "Certificate not found."
+                            : detail || `PDF request failed (${response.status}).`
+            );
+        }
+
+        const blob = await response.blob();
+        if (!blob.size) throw new Error("The PDF file is empty.");
+        return new Blob([blob], { type: "application/pdf" });
     };
+
+    const downloadCertificate = async (cert) => {
+        try {
+            const blob = await fetchCertificatePDF(cert);
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = `${cert.id}.pdf`;
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            window.setTimeout(() => URL.revokeObjectURL(url), 60000);
+        } catch (err) {
+            setError(err.message);
+        }
+    };
+
+    const viewCertificate = async (cert) => {
+        // Open synchronously to avoid the browser's popup blocker.
+        const tab = window.open("", "_blank");
+        if (!tab) {
+            setError("Please allow pop-ups to view the certificate.");
+            return;
+        }
+        try {
+            const blob = await fetchCertificatePDF(cert);
+            const url = URL.createObjectURL(blob);
+            tab.location.replace(url);
+            // Allow time for the built-in PDF viewer to load.
+            window.setTimeout(() => URL.revokeObjectURL(url), 300000);
+        } catch (err) {
+            tab.close();
+            setError(err.message);
+        }
+    };
+
+    // ==========================================
+    // PAGE
+    // ==========================================
 
     return (
         <div className="w-full min-w-0 space-y-4">
 
             {/* HEADER */}
             <div>
-                <h1 className="text-2xl font-bold text-slate-900">
+                <h1 className="text-3xl font-bold text-slate-900">
                     Certificates Management
                 </h1>
             </div>
+
+            {/* ERROR */}
+            {error && (
+                <div
+                    role="alert"
+                    className="bg-red-50 border border-red-200 text-red-700 p-3 rounded-lg text-sm"
+                >
+                    {error}
+                </div>
+            )}
+
+            {/* LOADING */}
+            {loading && (
+                <p className="text-sm text-slate-500">
+                    Loading certificates...
+                </p>
+            )}
 
             {/* STATISTICS */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -354,10 +363,18 @@ export default function CertificatesManagement() {
                             }
                             className="border border-slate-200 rounded-lg px-3 py-2 text-sm bg-white"
                         >
-                            <option value="All">All Levels</option>
-                            <option value="Beginner">Beginner</option>
-                            <option value="Intermediate">Intermediate</option>
-                            <option value="Advanced">Advanced</option>
+                            <option value="All">
+                                All Levels
+                            </option>
+                            <option value="Beginner">
+                                Beginner
+                            </option>
+                            <option value="Intermediate">
+                                Intermediate
+                            </option>
+                            <option value="Advanced">
+                                Advanced
+                            </option>
                         </select>
                     </div>
                 </div>
@@ -373,7 +390,6 @@ export default function CertificatesManagement() {
                                     "User",
                                     "Level",
                                     "Issue Date",
-                                    "Status",
                                     "Actions",
                                 ].map((heading) => (
                                     <th
@@ -393,8 +409,8 @@ export default function CertificatesManagement() {
                                     className="border-t border-slate-100"
                                 >
 
-                                    {/* ID */}
-                                    <td className="px-3 py-3 font-medium text-blue-600">
+                                    {/* CERTIFICATE ID */}
+                                    <td className="px-3 py-3 font-medium text-blue-600 break-all">
                                         {cert.id}
                                     </td>
 
@@ -414,17 +430,9 @@ export default function CertificatesManagement() {
                                         {cert.level}
                                     </td>
 
-                                    {/* DATE */}
+                                    {/* ISSUE DATE */}
                                     <td className="px-3 py-3">
                                         {cert.issueDate}
-                                    </td>
-
-                                    {/* STATUS */}
-                                    <td className="px-3 py-3">
-                                        <span className="inline-flex items-center gap-1 bg-green-100 text-green-700 px-3 py-1 rounded-full text-xs font-medium">
-                                            <CheckCircle2 size={13} />
-                                            {cert.status}
-                                        </span>
                                     </td>
 
                                     {/* ACTIONS */}
@@ -435,7 +443,7 @@ export default function CertificatesManagement() {
                                                 type="button"
                                                 title="View certificate"
                                                 onClick={() =>
-                                                    setSelectedCertificate(cert)
+                                                    viewCertificate(cert)
                                                 }
                                                 className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg"
                                             >
@@ -444,7 +452,7 @@ export default function CertificatesManagement() {
 
                                             <button
                                                 type="button"
-                                                title="Print / Save as PDF"
+                                                title="Download PDF"
                                                 onClick={() =>
                                                     downloadCertificate(cert)
                                                 }
@@ -458,106 +466,22 @@ export default function CertificatesManagement() {
                                 </tr>
                             ))}
 
-                            {filteredCertificates.length === 0 && (
-                                <tr>
-                                    <td
-                                        colSpan={6}
-                                        className="text-center py-8 text-slate-500"
-                                    >
-                                        No certificates found.
-                                    </td>
-                                </tr>
-                            )}
+                            {!loading &&
+                                filteredCertificates.length === 0 && (
+                                    <tr>
+                                        <td
+                                            colSpan={5}
+                                            className="text-center py-8 text-slate-500"
+                                        >
+                                            No certificates found.
+                                        </td>
+                                    </tr>
+                                )}
                         </tbody>
                     </table>
                 </div>
             </div>
 
-            {/* CERTIFICATE DETAILS MODAL */}
-            {selectedCertificate && (
-                <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-
-                    <div className="bg-white rounded-xl w-full max-w-lg shadow-xl p-5 max-h-[90vh] overflow-y-auto">
-
-                        {/* MODAL HEADER */}
-                        <div className="flex justify-between items-center mb-4">
-                            <h2 className="text-xl font-bold text-slate-900">
-                                Certificate Details
-                            </h2>
-
-                            <button
-                                type="button"
-                                onClick={() =>
-                                    setSelectedCertificate(null)
-                                }
-                                className="text-slate-500 hover:text-slate-900"
-                            >
-                                <X size={22} />
-                            </button>
-                        </div>
-
-                        {/* CERTIFICATE PREVIEW */}
-                        <div className="border-2 border-blue-200 rounded-xl p-5 text-center">
-
-                            <Award
-                                size={42}
-                                className="text-blue-600 mx-auto mb-3"
-                            />
-
-                            <h3 className="text-xl font-bold text-slate-900">
-                                Certificate of Achievement
-                            </h3>
-
-                            <p className="text-slate-500 text-sm mt-3">
-                                This certificate is awarded to
-                            </p>
-
-                            <p className="text-2xl font-bold text-blue-700 mt-2">
-                                {selectedCertificate.name}
-                            </p>
-
-                            <p className="text-slate-600 mt-3">
-                                For successfully completing the
-                            </p>
-
-                            <p className="font-semibold text-slate-900 mt-1">
-                                {selectedCertificate.level}
-                                {" "}Security Awareness Level
-                            </p>
-
-                            <div className="border-t border-slate-200 mt-4 pt-3 text-sm text-slate-500 space-y-2">
-                                <p>
-                                    Certificate ID:
-                                    {" "}{selectedCertificate.id}
-                                </p>
-
-                                <p>
-                                    Issued on:
-                                    {" "}{selectedCertificate.issueDate}
-                                </p>
-
-                                <p>
-                                    Status:
-                                    {" "}{selectedCertificate.status}
-                                </p>
-                            </div>
-                        </div>
-
-                        {/* DOWNLOAD BUTTON */}
-                        <button
-                            type="button"
-                            onClick={() =>
-                                downloadCertificate(selectedCertificate)
-                            }
-                            className="w-full mt-4 flex items-center justify-center gap-2 bg-blue-600 text-white rounded-lg px-4 py-3 hover:bg-blue-700"
-                        >
-                            <FileText size={18} />
-                            Print / Save as PDF
-                        </button>
-
-                    </div>
-                </div>
-            )}
         </div>
     );
 }
